@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroGuard — Pist Güvenlik Yönetim Sistemi</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<!-- Three.js Digital Twin Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="three_map.js"></script>
+<style>
+:root {
+  --bg: #0a0e17;
+  --bg2: #0f1520;
+  --bg3: #141c2e;
+  --bg4: #1a2540;
+  --panel: #0d1525;
+  --border: rgba(56,189,248,0.12);
+  --border2: rgba(56,189,248,0.25);
+  --accent: #38bdf8;
+  --accent2: #0ea5e9;
+  --accent3: #0284c7;
+  --green: #22c55e;
+  --green2: #16a34a;
+  --yellow: #eab308;
+  --orange: #f97316;
+  --red: #ef4444;
+  --red2: #dc2626;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --font: 'Barlow', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --cond: 'Barlow Condensed', sans-serif;
+  --r: 8px;
+  --r2: 12px;
+}
+
+.leaflet-tooltip-custom {
+  background: var(--bg3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.map-text-label {
+  background: none;
+  border: none;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+/* ──── LOGIN ──── */
+#login-screen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+}
+.login-bg {
+  position: absolute; inset: 0; overflow: hidden;
+}
+.login-bg::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(56,189,248,0.08) 0%, transparent 70%);
+}
+.runway-line {
+  position: absolute;
+  left: 50%; top: 0; bottom: 0;
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, rgba(56,189,248,0.3) 0px, rgba(56,189,248,0.3) 40px, transparent 40px, transparent 80px);
+  transform: translateX(-50%);
+  animation: runway-scroll 2s linear infinite;
+}
+@keyframes runway-scroll { to { background-position: 0 80px; } }
+.runway-side {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: repeating-linear-gradient(to bottom, rgba(56,189,248,0.08) 0px, rgba(56,189,248,0.08) 60px, transparent 60px, transparent 120px);
+}
+.runway-side.left { left: 20%; }
+.runway-side.right { right: 20%; }
+
+.login-card {
+  position: relative; z-index: 1;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 48px 52px;
+  width: 420px;
+  box-shadow: 0 0 80px rgba(56,189,248,0.06), 0 40px 80px rgba(0,0,0,0.5);
+}
+.login-logo {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 8px;
+}
+.login-logo .logo-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: #fff;
+}
+.login-logo .logo-text {
+  font-family: var(--cond);
+  font-size: 28px; font-weight: 700;
+  letter-spacing: 2px; color: var(--text);
+}
+.login-logo .logo-text span { color: var(--accent); }
+.login-subtitle {
+  font-size: 12px; color: var(--text3);
+  letter-spacing: 3px; text-transform: uppercase;
+  margin-bottom: 36px;
+  padding-left: 60px;
+}
+.login-form label {
+  display: block;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 6px;
+}
+.login-form input {
+  width: 100%;
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 12px 16px;
+  font-family: var(--font); font-size: 14px; color: var(--text);
+  margin-bottom: 20px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+.login-form input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(56,189,248,0.12);
+}
+.login-form .user-hint {
+  display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.login-form .user-hint span {
+  font-size: 11px; background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 10px;
+  color: var(--text2); cursor: pointer;
+  transition: all 0.2s;
+}
+.login-form .user-hint span:hover { border-color: var(--accent); color: var(--accent); }
+.login-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  border: none; border-radius: var(--r);
+  padding: 14px; font-family: var(--cond); font-size: 15px;
+  font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  color: #fff; cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+.login-btn:hover { opacity: 0.9; }
+.login-btn:active { transform: scale(0.99); }
+.login-err {
+  font-size: 12px; color: var(--red);
+  margin-top: 12px; text-align: center;
+  display: none;
+}
+.login-airport {
+  margin-top: 28px; padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--text3);
+}
+.airport-badge {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 8px;
+  font-family: var(--mono); font-size: 11px; color: var(--accent);
+}
+
+/* ──── MAIN APP ──── */
+#app { display: none; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: 64px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  align-items: center; padding: 0;
+  z-index: 100;
+  transition: width 0.3s ease;
+}
+.sidebar:hover { width: 220px; }
+.sidebar-logo {
+  width: 100%; height: 64px;
+  display: flex; align-items: center;
+  padding: 0 16px; gap: 12px;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden; white-space: nowrap;
+  flex-shrink: 0;
+}
+.sidebar-logo .logo-icon {
+  width: 32px; height: 32px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: #fff;
+}
+.sidebar-logo .logo-label {
+  font-family: var(--cond); font-size: 16px;
+  font-weight: 700; letter-spacing: 1px; color: var(--text);
+  opacity: 0; transition: opacity 0.2s;
+}
+.sidebar:hover .logo-label { opacity: 1; }
+.sidebar-nav {
+  flex: 1; width: 100%;
+  padding: 12px 0;
+  overflow: hidden;
+}
+.nav-item {
+  display: flex; align-items: center;
+  height: 48px; width: 100%;
+  padding: 0 16px; gap: 14px;
+  cursor: pointer; border: none;
+  background: transparent; color: var(--text3);
+  font-family: var(--font); font-size: 13px; font-weight: 500;
+  white-space: nowrap; overflow: hidden;
+  transition: all 0.2s; position: relative;
+  text-align: left;
+}
+.nav-item:hover { color: var(--text); background: rgba(56,189,248,0.05); }
+.nav-item.active {
+  color: var(--accent);
+  background: rgba(56,189,248,0.08);
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute; left: 0; top: 8px; bottom: 8px;
+  width: 3px; background: var(--accent);
+  border-radius: 0 3px 3px 0;
+}
+.nav-item i { font-size: 16px; flex-shrink: 0; width: 32px; text-align: center; }
+.nav-label { opacity: 0; transition: opacity 0.2s; }
+.sidebar:hover .nav-label { opacity: 1; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--red); color: #fff;
+  font-size: 10px; font-weight: 700;
+  padding: 2px 6px; border-radius: 10px;
+  opacity: 0; transition: opacity 0.2s;
+  min-width: 18px; text-align: center;
+}
+.sidebar:hover .nav-badge { opacity: 1; }
+.sidebar-footer {
+  width: 100%; padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.user-info {
+  display: flex; align-items: center;
+  padding: 8px 16px; gap: 12px;
+  white-space: nowrap; overflow: hidden;
+}
+.user-avatar {
+  width: 32px; height: 32px; flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #fff;
+}
+.user-details { opacity: 0; transition: opacity 0.2s; }
+.sidebar:hover .user-details { opacity: 1; }
+.user-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.user-role { font-size: 10px; color: var(--text3); }
+
+/* TOPBAR */
+.topbar {
+  position: fixed; top: 0; left: 64px; right: 0;
+  height: 64px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 24px; gap: 16px;
+  z-index: 99;
+}
+.topbar-title {
+  font-family: var(--cond); font-size: 18px;
+  font-weight: 600; letter-spacing: 1px; color: var(--text);
+}
+.topbar-spacer { flex: 1; }
+.status-pill {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 20px; padding: 6px 14px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--green);
+}
+.status-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.2)} }
+.topbar-time {
+  font-family: var(--mono); font-size: 13px; color: var(--text2);
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 8px 14px;
+}
+.alert-bell {
+  position: relative;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r); cursor: pointer; color: var(--text2);
+  transition: all 0.2s;
+}
+.alert-bell:hover { border-color: var(--accent); color: var(--accent); }
+.alert-bell .badge {
+  position: absolute; top: -4px; right: -4px;
+  width: 16px; height: 16px;
+  background: var(--red); border-radius: 50%;
+  font-size: 9px; font-weight: 700; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* MAIN CONTENT */
+.main { margin-left: 64px; margin-top: 64px; padding: 24px; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* GRID */
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; margin-bottom: 24px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+
+/* CARDS */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 20px;
+}
+.card-title {
+  font-family: var(--cond); font-size: 11px;
+  font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 12px;
+}
+
+/* STAT CARDS */
+.stat-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 20px 24px;
+  position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.stat-card.blue::before { background: linear-gradient(90deg, var(--accent), transparent); }
+.stat-card.green::before { background: linear-gradient(90deg, var(--green), transparent); }
+.stat-card.yellow::before { background: linear-gradient(90deg, var(--yellow), transparent); }
+.stat-card.red::before { background: linear-gradient(90deg, var(--red), transparent); }
+.stat-label {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 10px;
+}
+.stat-value {
+  font-family: var(--cond); font-size: 36px;
+  font-weight: 700; color: var(--text); line-height: 1;
+}
+.stat-value.blue { color: var(--accent); }
+.stat-value.green { color: var(--green); }
+.stat-value.yellow { color: var(--yellow); }
+.stat-value.red { color: var(--red); }
+.stat-sub {
+  font-size: 11px; color: var(--text3); margin-top: 6px;
+}
+
+/* ──── MAP PAGE ──── */
+#runway-map {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  border-radius: var(--r2);
+  overflow: hidden;
+  position: relative;
+  height: 520px;
+  perspective: 1000px;
+  margin-bottom: 24px;
+}
+#leaflet-map {
+  /* CSS transition on leaflet root breaks internal panning/zooming completely */
+}
+.map-canvas {
+  width: 100%; height: 100%;
+  background: #0a1020;
+  position: relative;
+}
+/* SVG runway */
+.map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ──── ALERTS PAGE ──── */
+.alert-filters {
+  display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.filter-btn {
+  padding: 7px 16px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 20px; font-family: var(--font);
+  font-size: 12px; font-weight: 600; color: var(--text2);
+  cursor: pointer; transition: all 0.2s;
+}
+.filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+.filter-btn.active {
+  background: rgba(56,189,248,0.12);
+  border-color: var(--accent); color: var(--accent);
+}
+.alert-list { display: flex; flex-direction: column; gap: 12px; }
+.alert-item {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 0; overflow: hidden;
+  transition: border-color 0.2s;
+}
+.alert-item:hover { border-color: var(--border2); }
+.alert-item.new { border-color: rgba(239,68,68,0.4); }
+.alert-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px;
+}
+.alert-type-badge {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 6px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  flex-shrink: 0;
+}
+.alert-type-badge.fod {
+  background: rgba(239,68,68,0.15);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: var(--red);
+}
+.alert-type-badge.crack {
+  background: rgba(249,115,22,0.15);
+  border: 1px solid rgba(249,115,22,0.3);
+  color: var(--orange);
+}
+.alert-type-badge.clear {
+  background: rgba(34,197,94,0.15);
+  border: 1px solid rgba(34,197,94,0.3);
+  color: var(--green);
+}
+.alert-info { flex: 1; }
+.alert-title {
+  font-size: 14px; font-weight: 600; color: var(--text);
+  margin-bottom: 3px;
+}
+.alert-meta {
+  font-size: 11px; color: var(--text3);
+  display: flex; gap: 12px; flex-wrap: wrap;
+}
+.alert-meta span { display: flex; align-items: center; gap: 4px; }
+.alert-photo-thumb {
+  width: 64px; height: 64px; border-radius: 8px;
+  object-fit: cover; border: 1px solid var(--border2);
+  background: var(--bg3); overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; cursor: pointer;
+  transition: transform 0.2s;
+}
+.alert-photo-thumb:hover { transform: scale(1.05); }
+.alert-actions {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.action-btn {
+  padding: 7px 16px;
+  border-radius: var(--r); font-family: var(--font);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; border: 1px solid;
+}
+.action-btn.primary {
+  background: rgba(56,189,248,0.12);
+  border-color: var(--accent2); color: var(--accent);
+}
+.action-btn.primary:hover { background: rgba(56,189,248,0.2); }
+.action-btn.success {
+  background: rgba(34,197,94,0.12);
+  border-color: var(--green2); color: var(--green);
+}
+.action-btn.success:hover { background: rgba(34,197,94,0.2); }
+.action-btn.danger {
+  background: rgba(239,68,68,0.12);
+  border-color: var(--red2); color: var(--red);
+}
+.action-btn.danger:hover { background: rgba(239,68,68,0.2); }
+.action-btn.ghost {
+  background: transparent; border-color: var(--border);
+  color: var(--text2);
+}
+.action-btn.ghost:hover { border-color: var(--border2); color: var(--text); }
+.status-tag {
+  margin-left: auto;
+  padding: 4px 12px; border-radius: 20px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.status-tag.pending {
+  background: rgba(239,68,68,0.15);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: var(--red);
+}
+.status-tag.handling {
+  background: rgba(234,179,8,0.15);
+  border: 1px solid rgba(234,179,8,0.3);
+  color: var(--yellow);
+}
+.status-tag.resolved {
+  background: rgba(34,197,94,0.15);
+  border: 1px solid rgba(34,197,94,0.3);
+  color: var(--green);
+}
+.assign-info {
+  font-size: 11px; color: var(--text2);
+  display: flex; align-items: center; gap: 6px;
+}
+.assign-avatar {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; color: #fff;
+}
+
+/* Photo modal */
+.photo-modal {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0,0,0,0.9);
+  display: none; align-items: center; justify-content: center;
+  flex-direction: column; gap: 16px;
+}
+.photo-modal.open { display: flex; }
+.photo-modal-img {
+  max-width: 90vw; max-height: 80vh;
+  border-radius: 12px; border: 1px solid var(--border2);
+}
+.photo-modal-close {
+  position: absolute; top: 24px; right: 24px;
+  width: 40px; height: 40px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 50%; cursor: pointer; color: var(--text2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: all 0.2s;
+}
+.photo-modal-close:hover { border-color: var(--accent); color: var(--accent); }
+.photo-meta-popup {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 16px 24px;
+  display: flex; gap: 24px; font-size: 12px; color: var(--text2);
+}
+.photo-meta-popup strong { color: var(--text); }
+
+/* ──── ARCHIVE PAGE ──── */
+.archive-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.archive-table th {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--text3); padding: 10px 16px;
+  text-align: left; border-bottom: 1px solid var(--border);
+}
+.archive-table td {
+  padding: 14px 16px; font-size: 13px; color: var(--text2);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.archive-table tr:hover td { background: rgba(56,189,248,0.02); color: var(--text); }
+
+/* ──── MAP VEHICLE ──── */
+.vehicle-dot {
+  animation: vehicle-pulse 2s infinite;
+}
+@keyframes vehicle-pulse {
+  0%,100%{r:6}
+  50%{r:8}
+}
+.threat-marker { cursor: pointer; transition: opacity 0.2s; }
+.threat-marker:hover { opacity: 0.8; }
+
+/* map legend */
+.map-legend {
+  position: absolute; bottom: 16px; right: 16px;
+  background: rgba(10,14,23,0.92);
+  border: 1px solid var(--border); border-radius: var(--r);
+  padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 8px;
+  backdrop-filter: blur(8px);
+}
+.legend-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--text2);
+}
+.legend-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+}
+
+/* vehicle info box */
+.vehicle-info-box {
+  position: absolute; top: 16px; left: 16px;
+  background: rgba(10,14,23,0.92);
+  border: 1px solid var(--border); border-radius: var(--r2);
+  padding: 14px 18px; backdrop-filter: blur(8px);
+  min-width: 220px;
+  z-index: 1000; transform: translateZ(0);
+}
+.vib-title {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 8px;
+}
+.vib-row {
+  display: flex; justify-content: space-between;
+  font-size: 11px; padding: 3px 0;
+  color: var(--text2);
+}
+.vib-row strong { color: var(--text); font-family: var(--mono); }
+
+/* ──── LIVE CAMERA ──── */
+.camera-feed {
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden; position: relative;
+  aspect-ratio: 16/9;
+}
+.camera-hud {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.camera-corner {
+  position: absolute; width: 20px; height: 20px;
+  border-color: var(--accent); border-style: solid;
+  opacity: 0.7;
+}
+.camera-corner.tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+.camera-corner.tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+.camera-corner.bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+.camera-corner.br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+.camera-rec {
+  position: absolute; top: 12px; right: 36px;
+  display: flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1.5px; color: var(--red);
+}
+.rec-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--red);
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.camera-info {
+  position: absolute; bottom: 10px; left: 10px;
+  font-family: var(--mono); font-size: 10px; color: rgba(56,189,248,0.7);
+}
+.camera-scan-line {
+  position: absolute; left: 0; right: 0; height: 1px;
+  background: rgba(56,189,248,0.15);
+  animation: scan 3s linear infinite;
+}
+@keyframes scan { 0%{top:0%} 100%{top:100%} }
+.detect-box {
+  position: absolute;
+  border: 2px solid;
+  border-radius: 3px;
+}
+.detect-box.fod { border-color: var(--red); }
+.detect-box.crack { border-color: var(--orange); }
+.detect-label {
+  position: absolute; bottom: 100%; left: 0;
+  background: rgba(239,68,68,0.85);
+  font-size: 9px; font-weight: 700;
+  padding: 2px 6px; color: #fff;
+  white-space: nowrap; border-radius: 3px 3px 0 0;
+  letter-spacing: 0.5px;
+}
+.detect-label.crack { background: rgba(249,115,22,0.85); }
+
+/* ASSIGN MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 9998;
+  background: rgba(0,0,0,0.7);
+  display: none; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 16px; padding: 32px;
+  width: 440px; max-width: 95vw;
+}
+.modal h3 {
+  font-family: var(--cond); font-size: 18px;
+  font-weight: 600; color: var(--text);
+  margin-bottom: 20px;
+}
+.modal select, .modal input {
+  width: 100%;
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 10px 14px;
+  font-family: var(--font); font-size: 13px; color: var(--text);
+  margin-bottom: 14px; outline: none;
+}
+.modal select:focus, .modal input:focus {
+  border-color: var(--accent);
+}
+.modal-btns { display: flex; gap: 10px; margin-top: 8px; }
+.modal-btns button {
+  flex: 1; padding: 10px;
+  border-radius: var(--r); font-family: var(--font);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.modal-btns button.primary {
+  background: rgba(56,189,248,0.15);
+  border-color: var(--accent); color: var(--accent);
+}
+.modal-btns button.cancel {
+  background: transparent; color: var(--text2);
+}
+.modal-btns button:hover { opacity: 0.85; }
+
+/* ──── SECTION HEADERS ──── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.section-title {
+  font-family: var(--cond); font-size: 14px;
+  font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--text2);
+}
+.section-action {
+  font-size: 11px; color: var(--accent); cursor: pointer;
+  text-decoration: none; border: none; background: none;
+  font-family: var(--font); font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* ──── TOAST ──── */
+.toast-container {
+  position: fixed; top: 80px; right: 24px;
+  z-index: 9999; display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 14px 18px;
+  font-size: 13px; color: var(--text);
+  display: flex; align-items: center; gap: 10px;
+  animation: slide-in 0.3s ease;
+  max-width: 320px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+}
+@keyframes slide-in {
+  from { transform: translateX(40px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.toast.success { border-color: rgba(34,197,94,0.3); }
+.toast.warning { border-color: rgba(239,68,68,0.3); }
+.toast i { font-size: 16px; }
+.toast.success i { color: var(--green); }
+.toast.warning i { color: var(--red); }
+
+/* ──── STATS INLINE ──── */
+.inline-stat { display: flex; align-items: baseline; gap: 6px; }
+.inline-stat .num { font-family: var(--cond); font-size: 28px; font-weight: 700; }
+.inline-stat .lbl { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+
+.tag {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 4px;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.5px; text-transform: uppercase;
+}
+.tag.fod { background: rgba(239,68,68,0.15); color: var(--red); }
+.tag.crack { background: rgba(249,115,22,0.15); color: var(--orange); }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+/* ──── RESPONSIVE ──── */
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: repeat(2,1fr); }
+  .grid-3 { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 600px) {
+  .grid-4, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .main { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-bg">
+    <div class="runway-line"></div>
+    <div class="runway-side left"></div>
+    <div class="runway-side right"></div>
+  </div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon"><i class="fas fa-plane-departure"></i></div>
+      <div class="logo-text">Aero<span>Guard</span></div>
+    </div>
+    <div class="login-subtitle">Pist Güvenlik Yönetim Sistemi</div>
+    <div class="login-form">
+      <label>Kullanıcı Adı</label>
+      <input type="text" id="login-user" placeholder="kullanici.adi" autocomplete="off">
+      <div class="user-hint">
+        <span onclick="fillUser('admin')">admin</span>
+        <span onclick="fillUser('guvenlik01')">guvenlik01</span>
+        <span onclick="fillUser('muhendisCelik')">muhendisCelik</span>
+      </div>
+      <label>Şifre</label>
+      <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="login-btn" onclick="doLogin()"><i class="fas fa-lock"></i> &nbsp;GİRİŞ YAP</button>
+      <div class="login-err" id="login-err"><i class="fas fa-exclamation-circle"></i> Hatalı kullanıcı adı veya şifre.</div>
+    </div>
+    <div class="login-airport">
+      <div class="airport-badge">LTAB</div>
+      <span>Bağlı Havalimanı: <strong style="color:var(--text)">Ankara Esenboğa HAB</strong></span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fas fa-plane-departure"></i></div>
+      <div class="logo-label">AeroGuard</div>
+    </div>
+    <div class="sidebar-nav">
+      <button class="nav-item active" onclick="showPage('dashboard')">
+        <i class="fas fa-chart-line"></i>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" onclick="showPage('map')">
+        <i class="fas fa-map-marked-alt"></i>
+        <span class="nav-label">Pist Haritası</span>
+      </button>
+      <button class="nav-item" onclick="showPage('alerts')">
+        <i class="fas fa-bell"></i>
+        <span class="nav-label">Bildirimler</span>
+        <span class="nav-badge" id="alert-count">3</span>
+      </button>
+
+      <button class="nav-item" onclick="showPage('archive')">
+        <i class="fas fa-archive"></i>
+        <span class="nav-label">Arşiv</span>
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div class="user-details">
+          <div class="user-name" id="user-name-display">Admin</div>
+          <div class="user-role" id="user-role-display">Güvenlik Sorumlusu</div>
+        </div>
+      </div>
+      <button class="nav-item" onclick="doLogout()" style="color:var(--red)">
+        <i class="fas fa-sign-out-alt"></i>
+        <span class="nav-label">Çıkış Yap</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-spacer"></div>
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      Sistem Aktif
+    </div>
+    <div class="topbar-time" id="clock">--:--:--</div>
+    <div class="alert-bell" onclick="showPage('alerts')">
+      <i class="fas fa-bell"></i>
+      <div class="badge" id="bell-badge">3</div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="grid-4">
+        <div class="stat-card blue">
+          <div class="stat-label">Toplam Tespit</div>
+          <div class="stat-value blue" id="total-count">47</div>
+          <div class="stat-sub">Son 24 saat</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Aktif FOD</div>
+          <div class="stat-value red" id="fod-count">3</div>
+          <div class="stat-sub">Müdahale bekliyor</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-label">Aktif Çatlak</div>
+          <div class="stat-value yellow" id="crack-count">1</div>
+          <div class="stat-sub">Müdahale bekliyor</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Çözümlenen</div>
+          <div class="stat-value green" id="resolved-count">0</div>
+          <div class="stat-sub">Son 24 saat</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Araç Durumu</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <span style="font-size:13px;color:var(--text2)"><i class="fas fa-car" style="color:var(--accent);margin-right:8px"></i>Kara Aracı #1</span>
+              <span class="status-pill" style="font-size:10px;padding:4px 10px"><div class="status-dot"></div>Aktif — Pist 28R</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+              <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Hız</div>
+                <div style="font-family:var(--mono);font-size:18px;color:var(--accent)" id="vehicle-speed">12</div>
+                <div style="font-size:10px;color:var(--text3)">km/s</div>
+              </div>
+              <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Enlem</div>
+                <div style="font-family:var(--mono);font-size:11px;color:var(--text)" id="v-lat">40.1281</div>
+                <div style="font-size:10px;color:var(--text3)">°N</div>
+              </div>
+              <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Boylam</div>
+                <div style="font-family:var(--mono);font-size:11px;color:var(--text)" id="v-lon">32.9951</div>
+                <div style="font-size:10px;color:var(--text3)">°E</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Son Aktiviteler</div>
+          <div id="activity-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header" style="margin-bottom:16px">
+          <div class="section-title">Aktif Tehditler Özeti</div>
+          <button class="section-action" onclick="showPage('alerts')">Tümünü Gör →</button>
+        </div>
+        <div id="threat-summary" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+
+    <!-- ── MAP ── -->
+    <div class="page" id="page-map">
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; height: calc(100vh - 120px); min-height: 600px; overflow: hidden;">
+        
+        <!-- SOL SÜTUN: HARİTA -->
+        <div style="display: flex; flex-direction: column; height: 100%;">
+          <div id="runway-map" style="flex: 1; height: 100% !important; margin-bottom: 0 !important;">
+            <!-- 3D Toggle Button -->
+            <div style="position:absolute; top:20px; right:20px; z-index:9999;">
+              <button id="btn-3d-toggle" class="action-btn primary" onclick="toggle3DView()" style="background:var(--accent); color:#fff; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.5);">
+                 <i class="fas fa-vr-cardboard"></i> 3D Takip: KAPALI
+              </button>
+            </div>
+
+            <div id="three-container" style="width:100%; height:100%; display:none;"></div>
+            <div id="leaflet-map" style="width:100%; height:100%; background:var(--bg2);"></div>
+
+            <!-- vehicle info overlay -->
+            <div class="vehicle-info-box">
+              <div class="vib-title">Kara Aracı KA-01</div>
+              <div class="vib-row"><span>Konum</span><strong id="map-pos">Pist 28R / 2.1km</strong></div>
+              <div class="vib-row"><span>Hız</span><strong id="map-speed">12 km/s</strong></div>
+              <div class="vib-row"><span>GPS</span><strong>40.1281°N 32.9951°E</strong></div>
+              <div class="vib-row"><span>Durum</span><strong style="color:var(--green)">Aktif Tarama</strong></div>
+              <div class="vib-row"><span>Batarya</span><strong>84%</strong></div>
+            </div>
+
+            <div class="map-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:#38bdf8"></div>Araç (KA-01)</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>FOD Tespiti</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#f97316"></div>Çatlak Tespiti</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div>Müdahale Edildi</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- SAĞ SÜTUN: KAMERA VE AKIŞ -->
+        <div style="display: flex; flex-direction: column; gap: 16px; height: 100%; overflow: hidden;">
+          <!-- Kamera Bölümü -->
+          <div style="flex: 0 0 auto;">
+            <div class="section-header" style="margin-bottom: 12px;">
+              <div class="section-title">Canlı Kamera — Araç KA-01</div>
+            </div>
+            <div class="camera-feed" style="height: 280px;">
+              <img id="camera-stream" src="http://localhost:8081/stream?topic=/camera&type=ros_compressed" style="width:100%;height:100%;display:block;object-fit:cover;" alt="Kamera Bekleniyor...">
+              <div class="camera-hud">
+                <div class="camera-corner tl"></div>
+                <div class="camera-corner tr"></div>
+                <div class="camera-corner bl"></div>
+                <div class="camera-corner br"></div>
+                <div class="camera-rec"><div class="rec-dot"></div>REC</div>
+                <div class="camera-scan-line"></div>
+                <div class="camera-info" id="camera-info">YOLOv8 — FPS: 24 — RES: 1920x1080</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sayaçlar ve Akış -->
+          <div style="flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 16px;">
+            <div class="card" style="flex: 0 0 auto; display: flex; justify-content: space-around; padding: 12px;">
+              <div class="inline-stat" style="margin:0;"><div class="num" style="color:var(--red)" id="cam-fod">0</div><div class="lbl">FOD</div></div>
+              <div class="inline-stat" style="margin:0;"><div class="num" style="color:var(--orange)" id="cam-crack">0</div><div class="lbl">Çatlak</div></div>
+            </div>
+             
+            <div class="card" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
+              <div class="section-title" style="margin-bottom:12px; font-size: 14px;">Tespit Akışı</div>
+              <div id="detection-stream" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── ALERTS ── -->
+    <div class="page" id="page-alerts">
+      <div class="alert-filters">
+        <button class="filter-btn active" onclick="filterAlerts('all',this)">Tümü <span id="f-all" style="margin-left:4px;opacity:0.6"></span></button>
+        <button class="filter-btn" onclick="filterAlerts('fod',this)">FOD</button>
+        <button class="filter-btn" onclick="filterAlerts('crack',this)">Çatlak</button>
+        <button class="filter-btn" onclick="filterAlerts('pending',this)">Müdahale Bekliyor</button>
+        <button class="filter-btn" onclick="filterAlerts('handling',this)">İşlemde</button>
+        <button class="filter-btn" onclick="filterAlerts('resolved',this)">Çözümlendi</button>
+      </div>
+      <div class="alert-list" id="alert-list"></div>
+    </div>
+
+
+
+    <!-- ── ARCHIVE ── -->
+    <div class="page" id="page-archive">
+      <div class="card">
+        <div class="section-header" style="margin-bottom:16px">
+          <div class="section-title">Çözümlenen Olaylar Arşivi</div>
+          <div style="display:flex;gap:8px">
+            <select id="archive-filter-type" onchange="renderArchive()" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--text2);cursor:pointer;outline:none">
+              <option value="all">Tüm Türler</option>
+              <option value="fod">FOD</option>
+              <option value="crack">Çatlak</option>
+            </select>
+            <select id="archive-filter-date" onchange="renderArchive()" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--text2);cursor:pointer;outline:none">
+              <option value="all">Tüm Tarihler</option>
+              <option value="today">Bugün</option>
+              <option value="week">Bu Hafta</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="archive-table">
+            <thead>
+              <tr>
+                <th>Tarih / Saat</th>
+                <th>Tür</th>
+                <th>Konum</th>
+                <th>Mesafe (Araçtan)</th>
+                <th>Güven Skoru</th>
+                <th>Müdahale Eden</th>
+                <th>Müdahale Süresi</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="archive-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Photo Modal -->
+<div class="photo-modal" id="photo-modal" onclick="closePhotoModal()">
+  <button class="photo-modal-close" onclick="closePhotoModal()"><i class="fas fa-times"></i></button>
+  <img class="photo-modal-img" id="modal-img" src="" alt="">
+  <div class="photo-meta-popup" id="modal-meta"></div>
+</div>
+
+<!-- Assign Modal -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3><i class="fas fa-user-check" style="color:var(--accent);margin-right:10px"></i>Görev Ata</h3>
+    <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:6px">Personel</label>
+    <select id="assign-person">
+      <option>Güvenlik Ekibi A</option>
+      <option>Güvenlik Ekibi B</option>
+      <option>Bakım Ekibi 01</option>
+      <option>Bakım Ekibi 02</option>
+      <option>Mühendis Çelik</option>
+      <option>Uzm. Yılmaz</option>
+      <option>Operatör Demir</option>
+    </select>
+    <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:6px">Not (isteğe bağlı)</label>
+    <input type="text" id="assign-note" placeholder="Görev notu ekle...">
+    <div class="modal-btns">
+      <button class="cancel" onclick="closeAssignModal()">İptal</button>
+      <button class="primary" onclick="confirmAssign()"><i class="fas fa-check"></i> Onayla</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+  const API_URL = "http://localhost:3000/api";
+let socket;
+
+function initWebSockets() {
+    socket = io("http://localhost:3000"); // Backend'in çalıştığı port
+
+    socket.on('telemetry_update', (data) => {
+        vx = data.vx; vy = data.vy; lat = data.lat; lon = data.lon; vspeed = data.speed; vyaw = data.yaw;
+        updateVehicleUI();
+    });
+
+    // Sunucuda bir Tehdit Saptandığında Alert Sekmesine Otomatik Düştüğü yer:
+    socket.on('new_alert', (newAlertData) => {
+         alerts.unshift(newAlertData);
+         updateBadges();
+         renderAlerts();
+         renderMapThreats();
+         renderDashboard(); // <-- Eksik olan render eklendi!
+         renderDetectionStream(); // Update detection stream on new alert
+         showToast('warning', `Yeni ${newAlertData.type.toUpperCase()} tespiti: ${newAlertData.location}`);
+         addActivity({
+             icon: 'fas fa-exclamation-triangle',
+             color: newAlertData.type === 'fod' ? 'var(--red)' : 'var(--orange)',
+             text: `Yeni ${newAlertData.type.toUpperCase()} tespit`,
+             time: newAlertData.time
+         });
+    });
+
+    // Görev veya Status Değişikliği Olayı
+    socket.on('alert_updated', (updatedAlert) => {
+         let idx = alerts.findIndex(a => a.id === updatedAlert.id);
+         if(idx !== -1) {
+             alerts[idx] = updatedAlert;
+             renderAlerts();
+             renderDashboard();
+             renderDetectionStream();
+         }
+         addActivity({
+             icon: 'fas fa-user-check', color: 'var(--accent)', 
+             text: `${updatedAlert.assignee} göreve atandı`, 
+             time: new Date().toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'})
+         });
+    });
+
+    socket.on('alert_resolved', (id) => {
+         const idx = alerts.findIndex(x => x.id === id);
+         if(idx !== -1) {
+             const removed = alerts.splice(idx, 1)[0];
+             archive.unshift({
+                 id: removed.id, type: removed.type,
+                 location: removed.location, distance: removed.distance,
+                 date: removed.date, time: removed.time,
+                 confidence: removed.confidence,
+                 assignee: removed.assignee || 'Manuel',
+                 duration: removed.timestamp ? Math.max(1, Math.floor((Date.now() - removed.timestamp) / 60000)) + ' dk' : '1 dk'
+             });
+             renderAlerts();
+             renderDashboard();
+             updateBadges();
+             renderArchive();
+             renderDetectionStream();
+             addActivity({
+                 icon: 'fas fa-check-circle', color: 'var(--green)',
+                 text: `${id} çözümlendi`,
+                 time: new Date().toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'})
+             });
+         }
+    });
+}
+// ─── DATA ───
+const USERS = {
+  'admin': {pass:'1234', name:'Admin Kullanıcı', role:'Güvenlik Sorumlusu', avatar:'AK'},
+  'guvenlik01': {pass:'1234', name:'Ahmet Yıldız', role:'Güvenlik Görevlisi', avatar:'AY'},
+  'muhendisCelik': {pass:'1234', name:'Mühendis Çelik', role:'Saha Mühendisi', avatar:'MÇ'}
+};
+
+let currentUser = null;
+let currentAlertFilter = 'all';
+let assignTargetId = null;
+
+const LOCATIONS = [
+  'Pist 28R / 0.4km', 'Pist 28R / 1.2km', 'Pist 28R / 2.1km',
+  'Pist 10L / 0.8km', 'Pist 10L / 1.5km', 'Taksiyol Alpha / 0.3km',
+  'Taksiyol Bravo / 0.6km', 'Apron A-7', 'Apron B-3'
+];
+
+const DETECTION_IMAGES = [
+  'data:image/svg+xml;base64,' + btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120"><rect width="200" height="120" fill="#0d1a10"/><text x="100" y="55" text-anchor="middle" fill="#555" font-size="10" font-family="monospace">YOLO KAMERA</text><rect x="60" y="30" width="80" height="50" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,2"/><text x="100" y="95" text-anchor="middle" fill="#ef4444" font-size="9">FOD: %87.3</text></svg>`),
+  'data:image/svg+xml;base64,' + btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120"><rect width="200" height="120" fill="#0a1018"/><text x="100" y="55" text-anchor="middle" fill="#555" font-size="10" font-family="monospace">YOLO KAMERA</text><path d="M40 80 Q100 50 160 70" fill="none" stroke="#f97316" stroke-width="2"/><text x="100" y="100" text-anchor="middle" fill="#f97316" font-size="9">ÇATLAK: %92.1</text></svg>`),
+  'data:image/svg+xml;base64,' + btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120"><rect width="200" height="120" fill="#0e1620"/><text x="100" y="55" text-anchor="middle" fill="#555" font-size="10" font-family="monospace">YOLO KAMERA</text><polygon points="90,35 110,35 115,65 85,65" fill="none" stroke="#ef4444" stroke-width="2"/><text x="100" y="95" text-anchor="middle" fill="#ef4444" font-size="9">FOD: %79.6</text></svg>`),
+];
+
+let alerts = [];
+
+let archive = [];
+
+// ─── LOGIN ───
+function fillUser(u) {
+  document.getElementById('login-user').value = u;
+  document.getElementById('login-pass').value = '1234';
+}
+let JWT_TOKEN = null;
+
+async function doLogin() {
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value;
+
+    try {
+        const response = await fetch('http://localhost:3000/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: u, password: p })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            JWT_TOKEN = data.token; // API isteklerinde kullanacağız
+            currentUser = data.user;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app').style.display = 'block';
+            document.getElementById('user-avatar').textContent = currentUser.avatar;
+            document.getElementById('user-name-display').textContent = currentUser.name;
+            document.getElementById('user-role-display').textContent = currentUser.role;
+            
+            initWebSockets(); // SOCKET'i Girişten Sonra Başlat!
+            startApp();
+            fetchAlerts(); // Veritabanından alertleri çek
+            fetchArchive(); // Veritabanından arşivi çek
+        } else {
+            throw new Error(data.error);
+        }
+    } catch(err) {
+        const errBox = document.getElementById('login-err');
+        errBox.textContent = "Hata: " + err.message;
+        errBox.style.display = 'block';
+        setTimeout(() => errBox.style.display = 'none', 3000);
+    }
+}
+
+async function fetchAlerts() {
+    try {
+        const res = await fetch('http://localhost:3000/api/alerts', {
+            headers: { 'Authorization': 'Bearer ' + JWT_TOKEN }
+        });
+        if(res.ok) {
+            alerts = await res.json();
+            renderAlerts();
+            renderMapThreats();
+            updateBadges();
+            renderDashboard();
+            renderDetectionStream();
+        }
+    } catch(e) { console.error("fetchAlerts error:", e); }
+}
+
+async function fetchArchive() {
+    try {
+        const res = await fetch('http://localhost:3000/api/archive', {
+            headers: { 'Authorization': 'Bearer ' + JWT_TOKEN }
+        });
+        if(res.ok) {
+            archive = await res.json();
+            renderArchive();
+        }
+    } catch(e) { console.error("fetchArchive error:", e); }
+}
+function doLogout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+// ─── NAV ───
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const titles = {dashboard:'Dashboard',map:'Pist Haritası',alerts:'Bildirimler',camera:'Canlı Kamera',archive:'Arşiv'};
+  document.getElementById('page-title').textContent = titles[id];
+  const navMap = {dashboard:0,map:1,alerts:2,camera:3,archive:4};
+  document.querySelectorAll('.nav-item')[navMap[id]].classList.add('active');
+  if (id === 'alerts') renderAlerts();
+  if (id === 'archive') renderArchive();
+  if (id === 'map' && simulationMap) {
+      setTimeout(() => {
+          simulationMap.invalidateSize();
+      }, 50);
+  }
+}
+
+// ─── CLOCK ───
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('tr-TR');
+}
+
+// ─── LEAFLET MAP INIT ───
+let simulationMap;
+let vehicleMarker;
+let threatLayerGroup;
+
+window.fixLeafletMapSize = function() {
+    if (simulationMap) {
+        setTimeout(() => {
+            simulationMap.invalidateSize();
+        }, 100);
+    }
+};
+
+function initLeafletMap() {
+    simulationMap = L.map('leaflet-map', {
+        crs: L.CRS.Simple,
+        minZoom: -1,
+        maxZoom: 4,
+        zoomControl: true,
+        attributionControl: false
+    });
+
+    // Kusursuz "airport3" Vektör Çizimi (Asla piksellenmez!)
+    let bounds = [[-150, -500], [150, 3500]]; 
+    
+    // Zemin
+    L.rectangle([[-400, -1000], [400, 4000]], { color: 'transparent', fillColor: '#0a1020', fillOpacity: 1 }).addTo(simulationMap);
+
+    // 1. Ana Pist (Main Runway)
+    L.rectangle([[-20, -500], [20, 3500]], { color: 'transparent', fillColor: '#1a2030', fillOpacity: 1 }).addTo(simulationMap);
+    // Ana Pist Kesik Çizgiler
+    L.polyline([[0, -480], [0, 3480]], { color: 'rgba(255,255,200,0.3)', weight: 2, dashArray: '20, 15' }).addTo(simulationMap);
+    // Ana Pist Sınır Çizgileri
+    L.polyline([[19, -500], [19, 3500]], { color: 'rgba(255,255,255,0.2)', weight: 1 }).addTo(simulationMap);
+    L.polyline([[-19, -500], [-19, 3500]], { color: 'rgba(255,255,255,0.2)', weight: 1 }).addTo(simulationMap);
+
+    // 2. Paralel Taksiyolu (Üst kısım - Y ekseninde pozitif taraf diyelim)
+    // Taksiyolu boylu boyunca uzanıyor
+    L.rectangle([[60, -400], [80, 3200]], { color: 'transparent', fillColor: '#151e2a', fillOpacity: 1 }).addTo(simulationMap);
+    L.polyline([[70, -400], [70, 3200]], { color: 'rgba(234,179,8,0.3)', weight: 1.5, dashArray: '15, 10' }).addTo(simulationMap);
+
+    // 3. Bağlantı Yolları (Taksiyolları - Ana Pist ile Paralel Taksiyolunu bağlar)
+    const connections = [-200, 400, 1200, 2000, 2800]; // X koordinatları
+    connections.forEach(x => {
+        L.rectangle([[20, x], [60, x + 30]], { color: 'transparent', fillColor: '#151e2a', fillOpacity: 1 }).addTo(simulationMap);
+        L.polyline([[20, x + 15], [60, x + 15]], { color: 'rgba(234,179,8,0.3)', weight: 1.5, dashArray: '10, 5' }).addTo(simulationMap);
+    });
+
+    // 4. Apron ve Hangarlar (Alt kısım - Y ekseninde negatif taraf)
+    // Büyük Apron Alanı (Genişletildi)
+    L.rectangle([[-120, -100], [-20, 1100]], { color: 'transparent', fillColor: '#121922', fillOpacity: 1 }).addTo(simulationMap);
+    // Apron Bağlantı Yolları
+    L.rectangle([[-20, 300], [0, 350]], { color: 'transparent', fillColor: '#151e2a', fillOpacity: 1 }).addTo(simulationMap);
+    L.rectangle([[-20, 600], [0, 650]], { color: 'transparent', fillColor: '#151e2a', fillOpacity: 1 }).addTo(simulationMap);
+    L.rectangle([[-20, 900], [0, 950]], { color: 'transparent', fillColor: '#151e2a', fillOpacity: 1 }).addTo(simulationMap); // Yeni bağlantı
+
+    // Binalar / Hangarlar (Apronun etrafı)
+    L.rectangle([[-160, -50], [-120, 150]], { color: 'rgba(56,189,248,0.2)', weight: 1, fillColor: '#0f1825', fillOpacity: 1 }).addTo(simulationMap); // Kargo
+    L.rectangle([[-160, 250], [-120, 450]], { color: 'rgba(56,189,248,0.2)', weight: 1, fillColor: '#0f1825', fillOpacity: 1 }).addTo(simulationMap); // Hangar-1
+    L.rectangle([[-160, 500], [-120, 750]], { color: 'rgba(56,189,248,0.2)', weight: 1, fillColor: '#0f1825', fillOpacity: 1 }).addTo(simulationMap); // Terminal
+    L.rectangle([[-160, 800], [-120, 1000]], { color: 'rgba(56,189,248,0.2)', weight: 1, fillColor: '#0f1825', fillOpacity: 1 }).addTo(simulationMap); // Hangar-2
+
+    // 5. Kule ve Özel Yapılar
+    // Kontrol Kulesi (Terminal arkasında)
+    L.rectangle([[-210, 580], [-170, 620]], { color: 'rgba(249,115,22,0.4)', weight: 2, fillColor: '#1e1b4b', fillOpacity: 1 }).addTo(simulationMap);
+    // İtfaiye Birimi (Pistin üst tarafında)
+    L.rectangle([[80, 1000], [120, 1100]], { color: 'rgba(239,68,68,0.4)', weight: 1, fillColor: '#450a0a', fillOpacity: 1 }).addTo(simulationMap);
+    L.rectangle([[20, 1020], [80, 1080]], { color: 'transparent', fillColor: '#151e2a', fillOpacity: 1 }).addTo(simulationMap); // İtfaiye çıkışı
+
+    // 6. Servis / Güvenlik Yolları
+    L.polyline([[-220, -400], [-220, 3400]], { color: 'rgba(100,116,139,0.3)', weight: 2, dashArray: '5, 10' }).addTo(simulationMap); // Güney Servis Yolu
+    L.polyline([[140, -400], [140, 3400]], { color: 'rgba(100,116,139,0.3)', weight: 2, dashArray: '5, 10' }).addTo(simulationMap); // Kuzey Servis Yolu
+
+    // Text Etiketleri
+    function addLabel(latlng, text, color) {
+        L.marker(latlng, {
+            icon: L.divIcon({
+                className: 'map-text-label',
+                html: `<div style="color:${color}; font-family:monospace; font-size:11px; font-weight:bold; text-align:center; white-space:nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.8);">${text}</div>`,
+                iconSize: [120, 20],
+                iconAnchor: [60, 10]
+            })
+        }).addTo(simulationMap);
+    }
+
+    addLabel([0, -450], "PIST BASI (28R)", "rgba(255,255,255,0.4)");
+    addLabel([0, 3400], "PIST SONU (10L)", "rgba(255,255,255,0.4)");
+    addLabel([70, 1400], "PARALEL TAKSIYOLU", "rgba(234,179,8,0.4)");
+    
+    addLabel([-70, 500], "ANA APRON", "rgba(255,255,255,0.2)");
+    addLabel([-140, 50], "KARGO TERMİNALİ", "rgba(56,189,248,0.3)");
+    addLabel([-140, 350], "HANGAR-1", "rgba(56,189,248,0.3)");
+    addLabel([-140, 625], "ANA TERMİNAL", "rgba(56,189,248,0.3)");
+    addLabel([-140, 900], "HANGAR-2", "rgba(56,189,248,0.3)");
+    
+    addLabel([-190, 600], "KONTROL KULESİ", "rgba(249,115,22,0.6)");
+    addLabel([100, 1050], "İTFAİYE BİRİMİ", "rgba(239,68,68,0.6)");
+    
+    addLabel([-230, 1500], "GÜNEY GÜVENLİK YOLU", "rgba(100,116,139,0.4)");
+    addLabel([150, 1500], "KUZEY GÜVENLİK YOLU", "rgba(100,116,139,0.4)");
+    
+    simulationMap.fitBounds(bounds);
+    
+    threatLayerGroup = L.layerGroup().addTo(simulationMap);
+    
+    vehicleMarker = L.circleMarker([0, 0], {
+        radius: 6,
+        color: '#38bdf8',
+        fillColor: '#38bdf8',
+        fillOpacity: 1,
+        weight: 3
+    }).addTo(simulationMap);
+}
+
+// ─── VEHICLE ANIMATION ───
+let vx = 0, vy = 0, vspeed = 0, vyaw = 0;
+let lat = 40.1281, lon = 32.9951;
+let is3DMode = false;
+
+function toggle3DView() {
+    is3DMode = !is3DMode;
+    const btn = document.getElementById('btn-3d-toggle');
+    
+    if(is3DMode) {
+        btn.innerHTML = '<i class="fas fa-vr-cardboard"></i> 3D Takip: AÇIK';
+        btn.style.background = 'var(--green)';
+        if(window.toggleThreeMap) toggleThreeMap(true);
+    } else {
+        btn.innerHTML = '<i class="fas fa-vr-cardboard"></i> 3D Takip: KAPALI';
+        btn.style.background = 'var(--accent)';
+        if(window.toggleThreeMap) toggleThreeMap(false);
+    }
+    updateVehicleUI();
+}
+
+let isInitialMapZoomDone = false;
+
+function updateVehicleUI() {
+  if (vehicleMarker && simulationMap) {
+      // Vektör haritamız tamamen Gazebo X,Y metrik uzayında çizildi.
+      // Gazebo'daki başlangıç noktası (-200) PIST BASI'na (-450) denk gelmesi için X ofseti (-200) eklendi.
+      // Gazebo'da robot Y=-13 konumundayken pistin ortasında (kesik çizgide) duruyor.
+      // Bizim çizdiğimiz haritada kesik çizgi Y=0'da olduğu için Y koordinatına +13 ofset ekliyoruz.
+      let mappedY = vy + 13;
+      let mappedX = vx - 200;
+      vehicleMarker.setLatLng([mappedY, mappedX]);
+      
+      // İlk geçerli veri geldiğinde kamerayı direkt robotun üzerine (yakınlaştırarak) odaklar
+      if (!isInitialMapZoomDone && (vx !== 0 || vy !== 0)) {
+          simulationMap.setView([mappedY, mappedX], 1); 
+          isInitialMapZoomDone = true;
+      }
+  }
+
+  if (window.updateThreeVehicle) {
+      updateThreeVehicle(vx, vy, vyaw);
+  }
+
+  document.getElementById('vehicle-speed').textContent = vspeed;
+  document.getElementById('v-lat').textContent = lat.toFixed(6);
+  document.getElementById('v-lon').textContent = lon.toFixed(6);
+  const loc = vx > 0 ? 'Pist / ' + (vx/1000).toFixed(2) + 'km' : 'Pist / ' + (Math.abs(vx)/1000).toFixed(2) + 'km';
+  document.getElementById('map-pos').textContent = loc;
+  document.getElementById('map-speed').textContent = vspeed + ' km/s';
+}
+
+// ─── THREAT MARKERS ───
+function renderMapThreats() {
+  if (!threatLayerGroup) return;
+  threatLayerGroup.clearLayers();
+  alerts.forEach(a => {
+    // raw x and y are Gazebo metric
+    let gz_x = a.coords.x;
+    let gz_y = a.coords.y !== undefined ? a.coords.y : a.coords.cy;
+
+    const color = a.status === 'resolved' ? '#22c55e' : a.type === 'fod' ? '#ef4444' : '#f97316';
+    
+    // 2D harita ofsetleri uygulandı (Y için +13, X için -200)
+    let m = L.circleMarker([gz_y + 13, gz_x - 200], {
+        radius: 8,
+        color: color,
+        fillColor: color,
+        fillOpacity: 0.8,
+        weight: 2
+    }).bindTooltip(`<b>${a.type==='fod'?'FOD':'Çatlak'}</b><br>Oluşturulma: ${new Date(a.timestamp).toLocaleTimeString()}`, {className:'leaflet-tooltip-custom'});
+    threatLayerGroup.addLayer(m);
+  });
+
+  if (window.updateThreeThreats) {
+      updateThreeThreats(alerts);
+  }
+}
+
+// ─── ALERTS ───
+function getPendingCount() { return alerts.filter(a => a.status === 'pending').length; }
+function updateBadges() {
+  const c = getPendingCount();
+  document.getElementById('alert-count').textContent = c;
+  document.getElementById('bell-badge').textContent = c;
+}
+
+function renderAlerts() {
+  const list = document.getElementById('alert-list');
+  const filtered = currentAlertFilter === 'all' ? alerts :
+    alerts.filter(a => {
+      if (currentAlertFilter === 'fod') return a.type === 'fod';
+      if (currentAlertFilter === 'crack') return a.type === 'crack';
+      return a.status === currentAlertFilter;
+    });
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text3)"><i class="fas fa-check-circle" style="font-size:32px;color:var(--green);margin-bottom:12px;display:block"></i>Görüntülenecek bildirim yok</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(a => {
+    const typeLabel = a.type === 'fod' ? 'FOD' : 'ÇATLAK';
+    const typeCls = a.type === 'fod' ? 'fod' : 'crack';
+    const statusLabel = a.status === 'pending' ? 'Müdahale Bekliyor' : a.status === 'handling' ? 'İşlemde' : 'Çözümlendi';
+    const assignBtn = a.status === 'pending' ? `<button class="action-btn primary" onclick="openAssign('${a.id}')"><i class="fas fa-user-plus"></i> Görev Ata</button>` : '';
+    const resolveBtn = a.status !== 'resolved' ? `<button class="action-btn success" onclick="resolveAlert('${a.id}')"><i class="fas fa-check"></i> Müdahale Edildi</button>` : '';
+    const assignInfo = a.assignee ? `<div class="assign-info"><div class="assign-avatar" style="background:#6366f1">${a.assignee[0]}</div>${a.assignee}</div>` : '';
+
+    return `<div class="alert-item ${a.status === 'pending' ? 'new' : ''}" id="alert-${a.id}">
+      <div class="alert-header">
+        <div class="alert-type-badge ${typeCls}"><i class="fas fa-${a.type==='fod'?'exclamation-triangle':'fracture'}"></i> ${typeLabel}</div>
+        <div class="alert-info">
+          <div class="alert-title">${a.title}</div>
+          <div class="alert-meta">
+            <span><i class="fas fa-map-marker-alt"></i> ${a.location}</span>
+            <span><i class="fas fa-ruler"></i> ${a.distance}</span>
+            <span><i class="fas fa-clock"></i> ${a.date} ${a.time}</span>
+            <span><i class="fas fa-percentage"></i> Güven: %${a.confidence.toFixed(1)}</span>
+          </div>
+        </div>
+        <div class="alert-photo-thumb" onclick="openPhoto('${a.img}','${a.location}','${a.type}','${a.confidence}')">
+          <img src="${typeof a.img === 'string' ? a.img : DETECTION_IMAGES[a.img]}" style="width:100%;height:100%;object-fit:cover" alt="">
+        </div>
+      </div>
+      <div class="alert-actions">
+        ${assignBtn}
+        ${resolveBtn}
+        <button class="action-btn ghost" onclick="openPhoto('${a.img}','${a.location}','${a.type}','${a.confidence}')"><i class="fas fa-image"></i> Fotoğraf</button>
+        ${assignInfo}
+        <span class="status-tag ${a.status}">${statusLabel}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterAlerts(f, btn) {
+  currentAlertFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAlerts();
+}
+
+function openAssign(id) {
+  assignTargetId = id;
+  document.getElementById('assign-modal').classList.add('open');
+}
+function closeAssignModal() {
+  document.getElementById('assign-modal').classList.remove('open');
+  assignTargetId = null;
+}
+async function confirmAssign() {
+  if (!assignTargetId) return;
+  const person = document.getElementById('assign-person').value;
+  const note = document.getElementById('assign-note').value;
+  
+  closeAssignModal();
+  try {
+      const res = await fetch(`http://localhost:3000/api/alerts/${assignTargetId}/assign`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + JWT_TOKEN },
+          body: JSON.stringify({ assignee: person, note: note })
+      });
+      if(res.ok) {
+          showToast('success', `Görev ${person} ekibine atandı.`);
+      }
+  } catch(e) { console.error(e); }
+}
+
+async function resolveAlert(id) {
+  const a = alerts.find(x => x.id === id);
+  if (!a) return;
+  
+  showToast('success', `${a.id} müdahale tamamlandı — sunucuya iletiliyor...`);
+  try {
+      const res = await fetch(`http://localhost:3000/api/alerts/${id}/resolve`, {
+          method: 'PUT',
+          headers: { 'Authorization': 'Bearer ' + JWT_TOKEN }
+      });
+      if(res.ok) {
+          showToast('success', `${id} başarıyla arşive alındı.`);
+      }
+  } catch(e) { console.error(e); }
+}
+
+// ─── PHOTO MODAL ───
+function openPhoto(imgUrl, loc, type, conf) {
+  document.getElementById('photo-modal').classList.add('open');
+  document.getElementById('modal-img').src = typeof imgUrl === 'string' ? imgUrl : DETECTION_IMAGES[imgUrl];
+  document.getElementById('modal-meta').innerHTML = `
+    <div><span style="color:var(--text3)">Konum:</span> <strong>${loc}</strong></div>
+    <div><span style="color:var(--text3)">Tür:</span> <strong>${type.toUpperCase()}</strong></div>
+    <div><span style="color:var(--text3)">Güven:</span> <strong>%${parseFloat(conf).toFixed(1)}</strong></div>
+    <div><span style="color:var(--text3)">YOLOv8</span></div>
+  `;
+}
+function closePhotoModal() {
+  document.getElementById('photo-modal').classList.remove('open');
+}
+
+// ─── DASHBOARD ───
+function renderDashboard() {
+  const pending = alerts.filter(a => a.status !== 'resolved');
+  const fods = pending.filter(a => a.type === 'fod');
+  const cracks = pending.filter(a => a.type === 'crack');
+  document.getElementById('fod-count').textContent = fods.length;
+  document.getElementById('crack-count').textContent = cracks.length;
+  document.getElementById('total-count').textContent = alerts.length + archive.length;
+  document.getElementById('resolved-count').textContent = archive.length;
+
+  // Canlı Kamera (Camera Feed) sayaçlarını da güncelle
+  const elCamFod = document.getElementById('cam-fod');
+  if(elCamFod) elCamFod.textContent = fods.length;
+  const elCamCrack = document.getElementById('cam-crack');
+  if(elCamCrack) elCamCrack.textContent = cracks.length;
+
+  // threat summary
+  const ts = document.getElementById('threat-summary');
+  const active = alerts.filter(a => a.status !== 'resolved');
+  if (active.length === 0) {
+    ts.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text3)"><i class="fas fa-shield-alt" style="color:var(--green);font-size:24px;display:block;margin-bottom:8px"></i>Aktif tehdit yok</div>';
+    return;
+  }
+  ts.innerHTML = active.map(a => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px">
+      <span class="tag ${a.type}">${a.type.toUpperCase()}</span>
+      <span style="font-size:13px;color:var(--text);flex:1">${a.title} — <span style="color:var(--text2)">${a.location}</span></span>
+      <span class="status-tag ${a.status}" style="font-size:10px">${a.status==='pending'?'Bekliyor':a.status==='handling'?'İşlemde':'Tamam'}</span>
+    </div>`).join('');
+}
+
+// ─── ACTIVITY ───
+let activities = [];
+
+function addActivity(act) {
+    activities.unshift(act);
+    if(activities.length > 10) activities.pop();
+    renderActivity();
+}
+function renderActivity() {
+  const el = document.getElementById('activity-list');
+  if (!el) return;
+  el.innerHTML = activities.map(a => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <i class="${a.icon}" style="color:${a.color};font-size:14px;width:20px;text-align:center"></i>
+      <span style="font-size:12px;color:var(--text2);flex:1">${a.text}</span>
+      <span style="font-size:10px;color:var(--text3);font-family:var(--mono)">${a.time}</span>
+    </div>`).join('');
+}
+
+// ─── ARCHIVE ───
+function renderArchive() {
+  const ft = document.getElementById('archive-filter-type').value;
+  const fd = document.getElementById('archive-filter-date').value;
+  const filtered = archive.filter(a => {
+    if (ft !== 'all' && a.type !== ft) return false;
+    if (fd === 'today' && a.date !== '29.05.2025') return false;
+    return true;
+  });
+  const tbody = document.getElementById('archive-tbody');
+  tbody.innerHTML = filtered.map(a => `
+    <tr>
+      <td style="font-family:var(--mono);font-size:11px">${a.date} ${a.time}</td>
+      <td><span class="tag ${a.type}">${a.type.toUpperCase()}</span></td>
+      <td>${a.location}</td>
+      <td style="font-family:var(--mono)">${a.distance}</td>
+      <td style="font-family:var(--mono);color:var(--accent)">%${a.confidence.toFixed(1)}</td>
+      <td>${a.assignee}</td>
+      <td style="font-family:var(--mono)">${a.duration}</td>
+      <td><span class="status-tag resolved" style="font-size:10px">Çözümlendi</span></td>
+    </tr>`).join('');
+}
+
+function renderDetectionStream() {
+  const el = document.getElementById('detection-stream');
+  if (!el) return;
+  const pendingAlerts = alerts.filter(a => a.status !== 'resolved');
+  if (pendingAlerts.length === 0) {
+    el.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);font-size:12px;"><i class="fas fa-check-circle" style="font-size:24px;color:var(--green);margin-bottom:8px;display:block"></i>Akışta yeni tespit yok</div>';
+    return;
+  }
+  
+  el.innerHTML = pendingAlerts.map(a => {
+    const color = a.type === 'fod' ? 'var(--red)' : 'var(--orange)';
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;font-size:11px;animation:slide-in 0.3s ease;margin-bottom:8px;">
+      <span style="color:${color};font-weight:700;letter-spacing:1px">${a.type.toUpperCase()}</span>
+      <span style="flex:1;color:var(--text2)">${a.location}</span>
+      <span style="color:var(--accent);font-family:var(--mono)">%${a.confidence.toFixed(1)}</span>
+      <span style="color:var(--text3);font-family:var(--mono)">${a.time}</span>
+    </div>`;
+  }).join('');
+}
+
+// ─── TOAST ───
+function showToast(type, msg) {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-triangle'}"></i><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 4500);
+}
+
+// ─── INIT ───
+function startApp() {
+  initLeafletMap();
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  setInterval(renderMapThreats, 2000);
+  renderDashboard();
+  renderActivity();
+  renderMapThreats();
+  updateBadges();
+  showToast('warning', '3 aktif tespit müdahale bekliyor.');
+}
+
+// auto-login hint
+document.getElementById('login-user').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('login-pass').focus();
+});
+</script>
+</body>
+</html>

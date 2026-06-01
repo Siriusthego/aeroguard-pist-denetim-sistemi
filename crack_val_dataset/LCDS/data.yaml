@@ -1,0 +1,7 @@
+path: /home/abdullahemirkirecci/DonemProjesiV9/crack_val_dataset/LCDS
+train: train/images
+val: val/images
+test: test/images
+
+names:
+  0: crack

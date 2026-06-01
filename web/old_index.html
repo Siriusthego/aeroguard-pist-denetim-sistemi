@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOD MISSION CONTROL | Airport Digital Twin</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ROSlibJS -->
+    <script src="https://cdn.jsdelivr.net/npm/roslib@1/build/roslib.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #0a0b10;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-cyan: #00f2ff;
+            --accent-red: #ff0055;
+            --accent-green: #00ff88;
+            --text-main: #e0e0e0;
+            --text-dim: #888;
+            --glass-blur: blur(12px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- TOP NAVIGATION --- */
+        header {
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(10, 11, 16, 0.8);
+            backdrop-filter: var(--glass-blur);
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 24px;
+            color: var(--accent-cyan);
+            filter: drop-shadow(0 0 8px var(--accent-cyan));
+        }
+
+        .logo h1 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 25px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-dim);
+        }
+
+        .dot.online { background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); }
+        .dot.offline { background: var(--accent-red); box-shadow: 0 0 10px var(--accent-red); }
+
+        /* --- MAIN CONTENT LAYOUT --- */
+        main {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+            position: relative;
+        }
+
+        /* --- SIDEBAR --- */
+        #sidebar {
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: var(--glass-blur);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: var(--text-dim);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-top: 5px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        #logs-container {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+
+        .log-entry {
+            font-size: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .log-entry span { color: var(--accent-cyan); }
+        .log-entry time { color: var(--text-dim); margin-right: 8px; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* --- MISSION MAP --- */
+        #map-container {
+            flex: 1;
+            position: relative;
+            background: #050608;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.8);
+        }
+
+        #airport-map {
+            position: relative;
+            width: 1000px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 242, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px; /* Futuristic Grid */
+        }
+
+        /* ASFALT PİST */
+        .runway {
+            position: absolute;
+            background: linear-gradient(to bottom, #1a1a1a, #222, #1a1a1a);
+            left: 0;
+            top: 180px;
+            width: 1000px;
+            height: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .runway-lines {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-image: linear-gradient(to right, white 50%, transparent 50%);
+            background-size: 40px 100%;
+            opacity: 0.3;
+        }
+
+        /* ROBOT INDICATOR */
+        #robot {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            z-index: 100;
+            transition: all 0.1s linear;
+        }
+
+        .robot-icon {
+            width: 100%;
+            height: 100%;
+            background: var(--accent-cyan);
+            clip-path: polygon(50% 0%, 100% 100%, 50% 80%, 0% 100%); /* Tactical Arrow */
+            box-shadow: 0 0 15px var(--accent-cyan);
+            transform: rotate(0deg);
+        }
+
+        .robot-pulse {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--accent-cyan);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0.8; }
+            100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+        }
+
+        /* FOD MARKER */
+        .fod-marker {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fod-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-red);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--accent-red);
+        }
+
+        .fod-ring {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--accent-red);
+            border-radius: 50%;
+            animation: ping 1.5s infinite;
+        }
+
+        @keyframes ping {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        /* PROXIMITY WARNING */
+        #proximity-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 40%, rgba(255, 0, 85, 0.2) 100%);
+            pointer-events: none;
+            display: none;
+            z-index: 1000;
+            animation: flashOverlay 0.5s infinite alternate;
+        }
+
+        #proximity-warning {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-red);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            box-shadow: 0 0 30px var(--accent-red);
+            z-index: 1001;
+            display: none;
+        }
+
+        @keyframes flashOverlay {
+            from { opacity: 0.2; }
+            to { opacity: 0.8; }
+        }
+
+        /* SCROLLBAR CUSTOMIZATION */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-satellite-dish"></i>
+            <h1>FOD Mission Control <span style="font-weight: 300; opacity: 0.5;">v8.5</span></h1>
+        </div>
+        <div class="status-bar">
+            <div class="status-item">
+                <span id="ros-dot" class="dot"></span>
+                SYSTEM: <span id="ros-status">OFFLINE</span>
+            </div>
+            <div class="status-item">
+                <i class="fa-solid fa-clock" style="color: var(--text-dim);"></i>
+                <span id="current-time">00:00:00</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="sidebar">
+            <!-- TELEMETRY CARD -->
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fa-solid fa-gauge-high"></i> Telemetry Data</span>
+                </div>
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">ROBOT X</div>
+                        <div id="stat-x" class="stat-value">0.00</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">ROBOT Y</div>
+                        <div id="stat-y" class="stat-value">0.00</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">YAW (DEG)</div>
+                        <div id="stat-yaw" class="stat-value">0°</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">DETECTED FOD</div>
+                        <div id="stat-fod-count" class="stat-value" style="color: var(--accent-red);">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOGS CARD -->
+            <div class="card" style="flex: 1;">
+                <div class="card-header">
+                    <span><i class="fa-solid fa-list-ul"></i> Detection Logs</span>
+                </div>
+                <div id="logs-container">
+                    <!-- Logs will appear here -->
+                    <div class="log-entry" style="color: var(--text-dim); text-align: center; border: none; margin-top: 20px;">
+                        Waiting for sensor data...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="map-container">
+            <div id="proximity-overlay"></div>
+            <div id="proximity-warning">⚠️ PROXIMITY ALERT: < 5M ⚠️</div>
+
+            <div id="airport-map">
+                <div class="runway">
+                    <div class="runway-lines"></div>
+                </div>
+                <div id="robot">
+                    <div class="robot-pulse"></div>
+                    <div id="robot-icon" class="robot-icon"></div>
+                </div>
+                <!-- Markers added dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- ROS CONFIG ---
+        var ros = new ROSLIB.Ros({ url: 'ws://localhost:9090' });
+
+        ros.on('connection', function () {
+            console.log('Connected to websocket server.');
+            document.getElementById('ros-status').innerText = 'ONLINE';
+            document.getElementById('ros-status').style.color = 'var(--accent-green)';
+            document.getElementById('ros-dot').className = 'dot online';
+        });
+
+        ros.on('error', function (error) {
+            console.log('Error connecting to websocket server: ', error);
+            document.getElementById('ros-status').innerText = 'ERROR';
+            document.getElementById('ros-status').style.color = 'var(--accent-red)';
+            document.getElementById('ros-dot').className = 'dot offline';
+        });
+
+        ros.on('close', function () {
+            console.log('Connection closed.');
+            document.getElementById('ros-status').innerText = 'OFFLINE';
+            document.getElementById('ros-dot').className = 'dot offline';
+        });
+
+        // --- SCALE & STATE ---
+        const scale = 0.33; // 3000m -> 1000px
+        var robotRealX = 0;
+        var robotRealY = 0;
+        var fodsRealCoords = [];
+        var fodCount = 0;
+
+        // --- UTILS ---
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('current-time').innerText = now.toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+
+        function addLog(msg) {
+            const container = document.getElementById('logs-container');
+            if (fodCount === 1) container.innerHTML = ''; // Clear initial message
+            
+            const timeStr = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<time>${timeStr}</time> ${msg}`;
+            container.prepend(entry);
+            
+            if (container.children.length > 20) container.lastChild.remove();
+        }
+
+        // --- TOPICS ---
+        var odomTopic = new ROSLIB.Topic({
+            ros: ros,
+            name: '/model/fod_car/ground_truth',
+            messageType: 'nav_msgs/msg/Odometry'
+        });
+
+        odomTopic.subscribe(function (msg) {
+            robotRealX = msg.pose.pose.position.x;
+            robotRealY = msg.pose.pose.position.y;
+
+            // Quaternion to Yaw
+            var q = msg.pose.pose.orientation;
+            var yaw = Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z));
+            var yawDeg = (yaw * 180 / Math.PI).toFixed(1);
+
+            // Update UI
+            document.getElementById('stat-x').innerText = robotRealX.toFixed(2);
+            document.getElementById('stat-y').innerText = robotRealY.toFixed(2);
+            document.getElementById('stat-yaw').innerText = yawDeg + "°";
+
+            // Map Update
+            var pxX = 500 + (robotRealX * scale);
+            var pxY = 200 - (robotRealY * scale);
+
+            var robotUI = document.getElementById('robot');
+            robotUI.style.left = (pxX - 12) + 'px';
+            robotUI.style.top = (pxY - 12) + 'px';
+            
+            // Rotate the icon (offset by -90 or adjust based on robot orientation in Gazebo)
+            // Typically Gazebo X is forward. Our CSS Arrow points Up.
+            document.getElementById('robot-icon').style.transform = `rotate(${90 - yawDeg}deg)`;
+
+            checkProximity();
+        });
+
+        var fodTopic = new ROSLIB.Topic({
+            ros: ros, name: '/web/fod_marker', messageType: 'geometry_msgs/msg/Point'
+        });
+
+        fodTopic.subscribe(function (message) {
+            // Check for duplicates (1m threshold)
+            var isDuplicate = false;
+            for (var i = 0; i < fodsRealCoords.length; i++) {
+                var dx = fodsRealCoords[i].x - message.x;
+                var dy = fodsRealCoords[i].y - message.y;
+                var dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 1.0) { isDuplicate = true; break; }
+            }
+
+            if (!isDuplicate) {
+                fodsRealCoords.push({ x: message.x, y: message.y });
+                fodCount++;
+                document.getElementById('stat-fod-count').innerText = fodCount;
+
+                var pxX = 500 + (message.x * scale);
+                var pxY = 200 - (message.y * scale);
+
+                // Create Marker
+                var marker = document.createElement('div');
+                marker.className = 'fod-marker';
+                marker.style.left = (pxX - 8) + 'px';
+                marker.style.top = (pxY - 8) + 'px';
+                marker.innerHTML = '<div class="fod-ring"></div><div class="fod-dot"></div>';
+                
+                document.getElementById('airport-map').appendChild(marker);
+
+                addLog(`<span>FOD DETECTED</span> at [${message.x.toFixed(1)}, ${message.y.toFixed(1)}]`);
+                checkProximity();
+            }
+        });
+
+        function checkProximity() {
+            var tooClose = false;
+            for (var i = 0; i < fodsRealCoords.length; i++) {
+                var dx = fodsRealCoords[i].x - robotRealX;
+                var dy = fodsRealCoords[i].y - robotRealY;
+                var dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist <= 5.0) { tooClose = true; break; }
+            }
+
+            const overlay = document.getElementById('proximity-overlay');
+            const warning = document.getElementById('proximity-warning');
+            
+            if (tooClose) {
+                overlay.style.display = 'block';
+                warning.style.display = 'block';
+            } else {
+                overlay.style.display = 'none';
+                warning.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>

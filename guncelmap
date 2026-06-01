@@ -1,0 +1,1667 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="runway_inspection">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <scene>
+      <ambient>0.8 0.8 0.8 1</ambient>
+      <background>0.53 0.81 0.98 1</background>
+      <shadows>false</shadows>
+    </scene>
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 500 0.3 0.1 0</pose>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.5 0.5 0.5 1</specular>
+      <direction>-0.5 0.5 -1</direction>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+    </light>
+
+    <include>
+      <uri>model://runway_airport3</uri>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <model name="golf_cart">
+      <pose>-200 -12 33.65 0 0 3.14159</pose>
+      <link name="chassis">
+        <inertial><mass>150.0</mass><inertia><ixx>10</ixx><iyy>10</iyy><izz>10</izz></inertia></inertial>
+        <visual name="v"><geometry><box><size>2.2 1.2 0.5</size></box></geometry><material><ambient>0 0 0.8 1</ambient><diffuse>0 0 0.8 1</diffuse></material></visual>
+        <visual name="roof"><pose>-0.2 0 0.6 0 0 0</pose><geometry><box><size>1.6 1.2 0.05</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>2.2 1.2 0.5</size></box></geometry></collision>
+        <sensor name="fod_camera" type="camera">
+          <pose>0.8 0 0.8 0 0.3 0</pose>
+          <camera>
+            <horizontal_fov>1.2</horizontal_fov>
+            <image><width>1280</width><height>720</height><format>R8G8B8</format></image>
+            <clip><near>0.1</near><far>50</far></clip>
+          </camera>
+          <always_on>true</always_on>
+          <update_rate>30</update_rate>
+          <visualize>true</visualize>
+          <topic>/camera/image_raw</topic>
+        </sensor>
+        <sensor name="fod_lidar" type="gpu_lidar">
+          <pose>0 0 0.8 0 0 0</pose>
+          <lidar>
+            <scan>
+              <horizontal><samples>720</samples><resolution>1</resolution><min_angle>-1.5707</min_angle><max_angle>1.5707</max_angle></horizontal>
+              <vertical><samples>16</samples><min_angle>-0.2618</min_angle><max_angle>0.2618</max_angle></vertical>
+            </scan>
+            <range><min>0.1</min><max>20.0</max><resolution>0.005</resolution></range>
+          </lidar>
+          <always_on>true</always_on>
+          <update_rate>10</update_rate>
+          <topic>/lidar/points</topic>
+        </sensor>
+      </link>
+      <link name="w_fl"><pose>0.8 0.7 -0.15 1.5707 0 0</pose><inertial><mass>5</mass></inertial><collision name="c"><geometry><cylinder><radius>0.3</radius><length>0.2</length></cylinder></geometry><surface><friction><ode><mu>50</mu><mu2>50</mu2></ode></friction></surface></collision><visual name="v"><geometry><cylinder><radius>0.3</radius><length>0.2</length></cylinder></geometry><material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual></link>
+      <link name="w_fr"><pose>0.8 -0.7 -0.15 1.5707 0 0</pose><inertial><mass>5</mass></inertial><collision name="c"><geometry><cylinder><radius>0.3</radius><length>0.2</length></cylinder></geometry><surface><friction><ode><mu>50</mu><mu2>50</mu2></ode></friction></surface></collision><visual name="v"><geometry><cylinder><radius>0.3</radius><length>0.2</length></cylinder></geometry><material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual></link>
+      <link name="w_bl"><pose>-0.8 0.7 -0.15 1.5707 0 0</pose><inertial><mass>5</mass></inertial><collision name="c"><geometry><cylinder><radius>0.3</radius><length>0.2</length></cylinder></geometry><surface><friction><ode><mu>50</mu><mu2>50</mu2></ode></friction></surface></collision><visual name="v"><geometry><cylinder><radius>0.3</radius><length>0.2</length></cylinder></geometry><material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual></link>
+      <link name="w_br"><pose>-0.8 -0.7 -0.15 1.5707 0 0</pose><inertial><mass>5</mass></inertial><collision name="c"><geometry><cylinder><radius>0.3</radius><length>0.2</length></cylinder></geometry><surface><friction><ode><mu>50</mu><mu2>50</mu2></ode></friction></surface></collision><visual name="v"><geometry><cylinder><radius>0.3</radius><length>0.2</length></cylinder></geometry><material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual></link>
+      <joint name="j1" type="revolute"><parent>chassis</parent><child>w_fl</child><axis><xyz>0 0 1</xyz></axis></joint>
+      <joint name="j2" type="revolute"><parent>chassis</parent><child>w_fr</child><axis><xyz>0 0 1</xyz></axis></joint>
+      <joint name="j3" type="revolute"><parent>chassis</parent><child>w_bl</child><axis><xyz>0 0 1</xyz></axis></joint>
+      <joint name="j4" type="revolute"><parent>chassis</parent><child>w_br</child><axis><xyz>0 0 1</xyz></axis></joint>
+      <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+        <left_joint>j1</left_joint><left_joint>j3</left_joint>
+        <right_joint>j2</right_joint><right_joint>j4</right_joint>
+        <wheel_separation>1.4</wheel_separation>
+        <wheel_radius>0.3</wheel_radius>
+        <topic>/cmd_vel</topic>
+        <odom_topic>/odom</odom_topic>
+        <frame_id>odom</frame_id>
+        <child_frame_id>base_link</child_frame_id>
+      </plugin>
+    </model>
+
+      <!-- PROCEDURAL CRACKS -->
+    <model name='crack_1'>
+      <static>true</static>
+      <pose>-0.742 -17.413 33.205 0 0 -0.0601</pose>
+      <link name='link'>
+        <visual name='c1'>
+          <geometry><box><size>0.362 0.075 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_2'>
+      <static>true</static>
+      <pose>-0.308 -17.473 33.205 0 0 -0.2129</pose>
+      <link name='link'>
+        <visual name='c2'>
+          <geometry><box><size>0.380 0.031 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_3'>
+      <static>true</static>
+      <pose>0.122 -17.554 33.205 0 0 -0.1629</pose>
+      <link name='link'>
+        <visual name='c3'>
+          <geometry><box><size>0.377 0.031 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_4'>
+      <static>true</static>
+      <pose>-0.885 -17.218 33.205 0 0 1.1788</pose>
+      <link name='link'>
+        <visual name='c4'>
+          <geometry><box><size>0.411 0.059 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_5'>
+      <static>true</static>
+      <pose>-0.712 -16.865 33.205 0 0 1.0505</pose>
+      <link name='link'>
+        <visual name='c5'>
+          <geometry><box><size>0.398 0.070 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_6'>
+      <static>true</static>
+      <pose>-0.552 -16.507 33.205 0 0 1.2507</pose>
+      <link name='link'>
+        <visual name='c6'>
+          <geometry><box><size>0.428 0.038 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_7'>
+      <static>true</static>
+      <pose>-1.042 -17.281 33.205 0 0 2.1733</pose>
+      <link name='link'>
+        <visual name='c7'>
+          <geometry><box><size>0.283 0.072 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_8'>
+      <static>true</static>
+      <pose>-1.247 -17.088 33.205 0 0 2.5995</pose>
+      <link name='link'>
+        <visual name='c8'>
+          <geometry><box><size>0.277 0.066 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_9'>
+      <static>true</static>
+      <pose>-1.501 -16.952 33.205 0 0 2.6991</pose>
+      <link name='link'>
+        <visual name='c9'>
+          <geometry><box><size>0.278 0.049 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_10'>
+      <static>true</static>
+      <pose>-1.064 -17.577 33.205 0 0 4.1846</pose>
+      <link name='link'>
+        <visual name='c10'>
+          <geometry><box><size>0.416 0.059 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_11'>
+      <static>true</static>
+      <pose>-1.342 -17.863 33.205 0 0 3.6950</pose>
+      <link name='link'>
+        <visual name='c11'>
+          <geometry><box><size>0.364 0.041 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_12'>
+      <static>true</static>
+      <pose>-1.690 -18.083 33.205 0 0 3.7154</pose>
+      <link name='link'>
+        <visual name='c12'>
+          <geometry><box><size>0.341 0.042 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_13'>
+      <static>true</static>
+      <pose>-0.940 -17.606 33.205 0 0 4.8122</pose>
+      <link name='link'>
+        <visual name='c13'>
+          <geometry><box><size>0.358 0.049 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_14'>
+      <static>true</static>
+      <pose>-0.911 -18.020 33.205 0 0 4.7535</pose>
+      <link name='link'>
+        <visual name='c14'>
+          <geometry><box><size>0.413 0.077 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_15'>
+      <static>true</static>
+      <pose>-0.851 -18.429 33.205 0 0 4.9588</pose>
+      <link name='link'>
+        <visual name='c15'>
+          <geometry><box><size>0.423 0.039 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_16'>
+      <static>true</static>
+      <pose>-133.963 -16.282 33.205 0 0 2.5372</pose>
+      <link name='link'>
+        <visual name='c16'>
+          <geometry><box><size>0.143 0.043 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_17'>
+      <static>true</static>
+      <pose>-134.112 -16.216 33.205 0 0 2.9136</pose>
+      <link name='link'>
+        <visual name='c17'>
+          <geometry><box><size>0.149 0.074 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_18'>
+      <static>true</static>
+      <pose>-134.269 -16.165 33.205 0 0 2.7412</pose>
+      <link name='link'>
+        <visual name='c18'>
+          <geometry><box><size>0.178 0.050 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_19'>
+      <static>true</static>
+      <pose>-134.418 -16.091 33.205 0 0 2.6232</pose>
+      <link name='link'>
+        <visual name='c19'>
+          <geometry><box><size>0.145 0.043 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_20'>
+      <static>true</static>
+      <pose>-134.573 -15.709 33.205 0 0 1.7032</pose>
+      <link name='link'>
+        <visual name='c20'>
+          <geometry><box><size>0.365 0.041 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_21'>
+      <static>true</static>
+      <pose>-134.627 -15.382 33.205 0 0 1.7693</pose>
+      <link name='link'>
+        <visual name='c21'>
+          <geometry><box><size>0.270 0.035 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_22'>
+      <static>true</static>
+      <pose>-134.653 -15.053 33.205 0 0 1.5294</pose>
+      <link name='link'>
+        <visual name='c22'>
+          <geometry><box><size>0.345 0.061 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_23'>
+      <static>true</static>
+      <pose>-134.671 -14.723 33.205 0 0 1.7169</pose>
+      <link name='link'>
+        <visual name='c23'>
+          <geometry><box><size>0.304 0.033 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_24'>
+      <static>true</static>
+      <pose>-134.365 -15.331 33.205 0 0 2.8363</pose>
+      <link name='link'>
+        <visual name='c24'>
+          <geometry><box><size>0.327 0.066 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_25'>
+      <static>true</static>
+      <pose>-134.683 -15.283 33.205 0 0 3.1516</pose>
+      <link name='link'>
+        <visual name='c25'>
+          <geometry><box><size>0.323 0.043 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_26'>
+      <static>true</static>
+      <pose>-135.003 -15.246 33.205 0 0 2.8963</pose>
+      <link name='link'>
+        <visual name='c26'>
+          <geometry><box><size>0.304 0.052 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_27'>
+      <static>true</static>
+      <pose>-135.318 -15.248 33.205 0 0 3.4017</pose>
+      <link name='link'>
+        <visual name='c27'>
+          <geometry><box><size>0.286 0.074 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_28'>
+      <static>true</static>
+      <pose>-134.639 -15.292 33.205 0 0 1.4517</pose>
+      <link name='link'>
+        <visual name='c28'>
+          <geometry><box><size>0.321 0.062 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_29'>
+      <static>true</static>
+      <pose>-134.586 -14.970 33.205 0 0 1.3643</pose>
+      <link name='link'>
+        <visual name='c29'>
+          <geometry><box><size>0.314 0.068 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_30'>
+      <static>true</static>
+      <pose>-134.580 -14.649 33.205 0 0 1.7398</pose>
+      <link name='link'>
+        <visual name='c30'>
+          <geometry><box><size>0.262 0.057 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_31'>
+      <static>true</static>
+      <pose>-134.591 -14.325 33.205 0 0 1.4671</pose>
+      <link name='link'>
+        <visual name='c31'>
+          <geometry><box><size>0.353 0.031 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_32'>
+      <static>true</static>
+      <pose>66.278 -14.173 33.205 0 0 0.0029</pose>
+      <link name='link'>
+        <visual name='c32'>
+          <geometry><box><size>0.446 0.034 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_33'>
+      <static>true</static>
+      <pose>66.718 -14.290 33.205 0 0 -0.5237</pose>
+      <link name='link'>
+        <visual name='c33'>
+          <geometry><box><size>0.486 0.068 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_34'>
+      <static>true</static>
+      <pose>67.130 -14.518 33.205 0 0 -0.4882</pose>
+      <link name='link'>
+        <visual name='c34'>
+          <geometry><box><size>0.455 0.054 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_35'>
+      <static>true</static>
+      <pose>66.155 -13.967 33.205 0 0 1.0696</pose>
+      <link name='link'>
+        <visual name='c35'>
+          <geometry><box><size>0.452 0.041 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_36'>
+      <static>true</static>
+      <pose>66.341 -13.538 33.205 0 0 1.2536</pose>
+      <link name='link'>
+        <visual name='c36'>
+          <geometry><box><size>0.420 0.040 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_37'>
+      <static>true</static>
+      <pose>66.452 -13.082 33.205 0 0 1.4128</pose>
+      <link name='link'>
+        <visual name='c37'>
+          <geometry><box><size>0.438 0.062 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_38'>
+      <static>true</static>
+      <pose>65.938 -14.069 33.205 0 0 2.3586</pose>
+      <link name='link'>
+        <visual name='c38'>
+          <geometry><box><size>0.288 0.047 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_39'>
+      <static>true</static>
+      <pose>65.728 -13.862 33.205 0 0 2.3619</pose>
+      <link name='link'>
+        <visual name='c39'>
+          <geometry><box><size>0.242 0.041 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_40'>
+      <static>true</static>
+      <pose>65.497 -13.682 33.205 0 0 2.6025</pose>
+      <link name='link'>
+        <visual name='c40'>
+          <geometry><box><size>0.316 0.041 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_41'>
+      <static>true</static>
+      <pose>65.933 -14.263 33.205 0 0 3.8285</pose>
+      <link name='link'>
+        <visual name='c41'>
+          <geometry><box><size>0.245 0.063 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_42'>
+      <static>true</static>
+      <pose>65.708 -14.436 33.205 0 0 3.7651</pose>
+      <link name='link'>
+        <visual name='c42'>
+          <geometry><box><size>0.275 0.077 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_43'>
+      <static>true</static>
+      <pose>65.497 -14.623 33.205 0 0 3.9693</pose>
+      <link name='link'>
+        <visual name='c43'>
+          <geometry><box><size>0.295 0.069 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_44'>
+      <static>true</static>
+      <pose>66.055 -14.317 33.205 0 0 4.7994</pose>
+      <link name='link'>
+        <visual name='c44'>
+          <geometry><box><size>0.272 0.051 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_45'>
+      <static>true</static>
+      <pose>66.105 -14.601 33.205 0 0 4.9782</pose>
+      <link name='link'>
+        <visual name='c45'>
+          <geometry><box><size>0.317 0.064 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_46'>
+      <static>true</static>
+      <pose>66.127 -14.884 33.205 0 0 4.5998</pose>
+      <link name='link'>
+        <visual name='c46'>
+          <geometry><box><size>0.261 0.050 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_47'>
+      <static>true</static>
+      <pose>61.044 -16.522 33.205 0 0 0.1856</pose>
+      <link name='link'>
+        <visual name='c47'>
+          <geometry><box><size>0.318 0.070 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_48'>
+      <static>true</static>
+      <pose>61.340 -16.464 33.205 0 0 0.1991</pose>
+      <link name='link'>
+        <visual name='c48'>
+          <geometry><box><size>0.290 0.063 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_49'>
+      <static>true</static>
+      <pose>61.636 -16.412 33.205 0 0 0.1493</pose>
+      <link name='link'>
+        <visual name='c49'>
+          <geometry><box><size>0.309 0.035 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_50'>
+      <static>true</static>
+      <pose>61.930 -16.347 33.205 0 0 0.2822</pose>
+      <link name='link'>
+        <visual name='c50'>
+          <geometry><box><size>0.284 0.050 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_51'>
+      <static>true</static>
+      <pose>61.676 -16.865 33.205 0 0 2.6506</pose>
+      <link name='link'>
+        <visual name='c51'>
+          <geometry><box><size>0.153 0.076 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_52'>
+      <static>true</static>
+      <pose>61.549 -16.791 33.205 0 0 2.5875</pose>
+      <link name='link'>
+        <visual name='c52'>
+          <geometry><box><size>0.150 0.065 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_53'>
+      <static>true</static>
+      <pose>61.415 -16.734 33.205 0 0 2.8864</pose>
+      <link name='link'>
+        <visual name='c53'>
+          <geometry><box><size>0.139 0.063 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_54'>
+      <static>true</static>
+      <pose>61.283 -16.673 33.205 0 0 2.5303</pose>
+      <link name='link'>
+        <visual name='c54'>
+          <geometry><box><size>0.120 0.041 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_55'>
+      <static>true</static>
+      <pose>60.701 -16.666 33.205 0 0 2.2975</pose>
+      <link name='link'>
+        <visual name='c55'>
+          <geometry><box><size>0.149 0.076 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_56'>
+      <static>true</static>
+      <pose>60.613 -16.539 33.205 0 0 2.0455</pose>
+      <link name='link'>
+        <visual name='c56'>
+          <geometry><box><size>0.164 0.055 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_57'>
+      <static>true</static>
+      <pose>60.541 -16.400 33.205 0 0 2.0525</pose>
+      <link name='link'>
+        <visual name='c57'>
+          <geometry><box><size>0.165 0.033 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_58'>
+      <static>true</static>
+      <pose>60.456 -16.271 33.205 0 0 2.2537</pose>
+      <link name='link'>
+        <visual name='c58'>
+          <geometry><box><size>0.151 0.077 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_59'>
+      <static>true</static>
+      <pose>60.690 -16.871 33.205 0 0 1.8579</pose>
+      <link name='link'>
+        <visual name='c59'>
+          <geometry><box><size>0.231 0.046 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_60'>
+      <static>true</static>
+      <pose>60.608 -16.621 33.205 0 0 1.9206</pose>
+      <link name='link'>
+        <visual name='c60'>
+          <geometry><box><size>0.231 0.046 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_61'>
+      <static>true</static>
+      <pose>60.559 -16.366 33.205 0 0 1.5973</pose>
+      <link name='link'>
+        <visual name='c61'>
+          <geometry><box><size>0.246 0.062 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_62'>
+      <static>true</static>
+      <pose>60.492 -16.120 33.205 0 0 2.0761</pose>
+      <link name='link'>
+        <visual name='c62'>
+          <geometry><box><size>0.211 0.077 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_63'>
+      <static>true</static>
+      <pose>-5.820 -15.411 33.205 0 0 -0.5676</pose>
+      <link name='link'>
+        <visual name='c63'>
+          <geometry><box><size>0.646 0.077 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_64'>
+      <static>true</static>
+      <pose>-5.267 -15.634 33.205 0 0 -0.1992</pose>
+      <link name='link'>
+        <visual name='c64'>
+          <geometry><box><size>0.514 0.048 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_65'>
+      <static>true</static>
+      <pose>-4.674 -15.762 33.205 0 0 -0.2265</pose>
+      <link name='link'>
+        <visual name='c65'>
+          <geometry><box><size>0.597 0.065 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_66'>
+      <static>true</static>
+      <pose>-4.602 -15.899 33.205 0 0 -0.2953</pose>
+      <link name='link'>
+        <visual name='c66'>
+          <geometry><box><size>0.234 0.074 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_67'>
+      <static>true</static>
+      <pose>-4.344 -15.914 33.205 0 0 0.1764</pose>
+      <link name='link'>
+        <visual name='c67'>
+          <geometry><box><size>0.225 0.067 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_68'>
+      <static>true</static>
+      <pose>-4.082 -15.916 33.205 0 0 -0.1884</pose>
+      <link name='link'>
+        <visual name='c68'>
+          <geometry><box><size>0.240 0.041 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_69'>
+      <static>true</static>
+      <pose>-165.558 -15.011 33.205 0 0 -0.2156</pose>
+      <link name='link'>
+        <visual name='c69'>
+          <geometry><box><size>0.457 0.043 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_70'>
+      <static>true</static>
+      <pose>-165.125 -15.117 33.205 0 0 -0.2669</pose>
+      <link name='link'>
+        <visual name='c70'>
+          <geometry><box><size>0.359 0.051 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_71'>
+      <static>true</static>
+      <pose>-164.719 -15.293 33.205 0 0 -0.5527</pose>
+      <link name='link'>
+        <visual name='c71'>
+          <geometry><box><size>0.478 0.074 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_72'>
+      <static>true</static>
+      <pose>-165.722 -14.739 33.205 0 0 1.3335</pose>
+      <link name='link'>
+        <visual name='c72'>
+          <geometry><box><size>0.387 0.037 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_73'>
+      <static>true</static>
+      <pose>-165.578 -14.302 33.205 0 0 1.1689</pose>
+      <link name='link'>
+        <visual name='c73'>
+          <geometry><box><size>0.479 0.075 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_74'>
+      <static>true</static>
+      <pose>-165.471 -13.860 33.205 0 0 1.5004</pose>
+      <link name='link'>
+        <visual name='c74'>
+          <geometry><box><size>0.398 0.075 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_75'>
+      <static>true</static>
+      <pose>-165.895 -14.880 33.205 0 0 2.5311</pose>
+      <link name='link'>
+        <visual name='c75'>
+          <geometry><box><size>0.268 0.074 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_76'>
+      <static>true</static>
+      <pose>-166.125 -14.702 33.205 0 0 2.4354</pose>
+      <link name='link'>
+        <visual name='c76'>
+          <geometry><box><size>0.314 0.038 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_77'>
+      <static>true</static>
+      <pose>-166.359 -14.530 33.205 0 0 2.5818</pose>
+      <link name='link'>
+        <visual name='c77'>
+          <geometry><box><size>0.303 0.079 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_78'>
+      <static>true</static>
+      <pose>-165.850 -15.077 33.205 0 0 4.1407</pose>
+      <link name='link'>
+        <visual name='c78'>
+          <geometry><box><size>0.294 0.047 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_79'>
+      <static>true</static>
+      <pose>-165.993 -15.309 33.205 0 0 4.1801</pose>
+      <link name='link'>
+        <visual name='c79'>
+          <geometry><box><size>0.284 0.073 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_80'>
+      <static>true</static>
+      <pose>-166.165 -15.516 33.205 0 0 3.8588</pose>
+      <link name='link'>
+        <visual name='c80'>
+          <geometry><box><size>0.227 0.069 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_81'>
+      <static>true</static>
+      <pose>-165.692 -15.180 33.205 0 0 5.0833</pose>
+      <link name='link'>
+        <visual name='c81'>
+          <geometry><box><size>0.438 0.071 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_82'>
+      <static>true</static>
+      <pose>-165.512 -15.611 33.205 0 0 5.1330</pose>
+      <link name='link'>
+        <visual name='c82'>
+          <geometry><box><size>0.405 0.070 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_83'>
+      <static>true</static>
+      <pose>-165.358 -16.051 33.205 0 0 4.9640</pose>
+      <link name='link'>
+        <visual name='c83'>
+          <geometry><box><size>0.420 0.040 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_84'>
+      <static>true</static>
+      <pose>62.186 -13.567 33.205 0 0 0.3736</pose>
+      <link name='link'>
+        <visual name='c84'>
+          <geometry><box><size>0.389 0.057 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_85'>
+      <static>true</static>
+      <pose>62.532 -13.527 33.205 0 0 -0.1459</pose>
+      <link name='link'>
+        <visual name='c85'>
+          <geometry><box><size>0.307 0.079 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_86'>
+      <static>true</static>
+      <pose>62.878 -13.490 33.205 0 0 0.3624</pose>
+      <link name='link'>
+        <visual name='c86'>
+          <geometry><box><size>0.300 0.043 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_87'>
+      <static>true</static>
+      <pose>62.155 -13.462 33.205 0 0 0.8961</pose>
+      <link name='link'>
+        <visual name='c87'>
+          <geometry><box><size>0.416 0.060 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_88'>
+      <static>true</static>
+      <pose>62.421 -13.115 33.205 0 0 0.9391</pose>
+      <link name='link'>
+        <visual name='c88'>
+          <geometry><box><size>0.383 0.059 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_89'>
+      <static>true</static>
+      <pose>62.642 -12.741 33.205 0 0 1.1332</pose>
+      <link name='link'>
+        <visual name='c89'>
+          <geometry><box><size>0.471 0.030 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_90'>
+      <static>true</static>
+      <pose>61.880 -13.465 33.205 0 0 2.2626</pose>
+      <link name='link'>
+        <visual name='c90'>
+          <geometry><box><size>0.395 0.064 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_91'>
+      <static>true</static>
+      <pose>61.680 -13.090 33.205 0 0 1.8595</pose>
+      <link name='link'>
+        <visual name='c91'>
+          <geometry><box><size>0.391 0.063 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_92'>
+      <static>true</static>
+      <pose>61.526 -12.684 33.205 0 0 2.0058</pose>
+      <link name='link'>
+        <visual name='c92'>
+          <geometry><box><size>0.441 0.072 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_93'>
+      <static>true</static>
+      <pose>61.852 -13.603 33.205 0 0 2.9668</pose>
+      <link name='link'>
+        <visual name='c93'>
+          <geometry><box><size>0.301 0.050 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_94'>
+      <static>true</static>
+      <pose>61.526 -13.516 33.205 0 0 2.7982</pose>
+      <link name='link'>
+        <visual name='c94'>
+          <geometry><box><size>0.367 0.051 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_95'>
+      <static>true</static>
+      <pose>61.197 -13.457 33.205 0 0 3.1282</pose>
+      <link name='link'>
+        <visual name='c95'>
+          <geometry><box><size>0.334 0.075 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_96'>
+      <static>true</static>
+      <pose>61.859 -13.748 33.205 0 0 3.7696</pose>
+      <link name='link'>
+        <visual name='c96'>
+          <geometry><box><size>0.366 0.044 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_97'>
+      <static>true</static>
+      <pose>61.589 -14.028 33.205 0 0 4.1174</pose>
+      <link name='link'>
+        <visual name='c97'>
+          <geometry><box><size>0.371 0.063 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_98'>
+      <static>true</static>
+      <pose>61.355 -14.345 33.205 0 0 4.0347</pose>
+      <link name='link'>
+        <visual name='c98'>
+          <geometry><box><size>0.372 0.041 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_99'>
+      <static>true</static>
+      <pose>62.140 -13.823 33.205 0 0 5.2785</pose>
+      <link name='link'>
+        <visual name='c99'>
+          <geometry><box><size>0.432 0.034 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_100'>
+      <static>true</static>
+      <pose>62.431 -14.165 33.205 0 0 5.5565</pose>
+      <link name='link'>
+        <visual name='c100'>
+          <geometry><box><size>0.473 0.047 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_101'>
+      <static>true</static>
+      <pose>62.779 -14.453 33.205 0 0 5.6274</pose>
+      <link name='link'>
+        <visual name='c101'>
+          <geometry><box><size>0.392 0.064 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_102'>
+      <static>true</static>
+      <pose>-123.918 -17.291 33.205 0 0 1.9658</pose>
+      <link name='link'>
+        <visual name='c102'>
+          <geometry><box><size>0.351 0.066 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_103'>
+      <static>true</static>
+      <pose>-124.046 -16.930 33.205 0 0 1.8602</pose>
+      <link name='link'>
+        <visual name='c103'>
+          <geometry><box><size>0.386 0.037 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_104'>
+      <static>true</static>
+      <pose>-124.207 -16.586 33.205 0 0 2.1560</pose>
+      <link name='link'>
+        <visual name='c104'>
+          <geometry><box><size>0.409 0.073 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_105'>
+      <static>true</static>
+      <pose>-124.408 -16.259 33.205 0 0 2.0874</pose>
+      <link name='link'>
+        <visual name='c105'>
+          <geometry><box><size>0.400 0.041 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_106'>
+      <static>true</static>
+      <pose>-124.370 -17.136 33.205 0 0 1.9591</pose>
+      <link name='link'>
+        <visual name='c106'>
+          <geometry><box><size>0.367 0.037 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_107'>
+      <static>true</static>
+      <pose>-124.560 -16.797 33.205 0 0 2.2050</pose>
+      <link name='link'>
+        <visual name='c107'>
+          <geometry><box><size>0.350 0.058 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_108'>
+      <static>true</static>
+      <pose>-124.812 -16.499 33.205 0 0 2.3394</pose>
+      <link name='link'>
+        <visual name='c108'>
+          <geometry><box><size>0.408 0.052 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_109'>
+      <static>true</static>
+      <pose>-125.095 -16.230 33.205 0 0 2.4215</pose>
+      <link name='link'>
+        <visual name='c109'>
+          <geometry><box><size>0.419 0.051 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_110'>
+      <static>true</static>
+      <pose>-124.748 -16.721 33.205 0 0 1.5519</pose>
+      <link name='link'>
+        <visual name='c110'>
+          <geometry><box><size>0.253 0.072 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_111'>
+      <static>true</static>
+      <pose>-124.745 -16.434 33.205 0 0 1.5675</pose>
+      <link name='link'>
+        <visual name='c111'>
+          <geometry><box><size>0.250 0.054 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_112'>
+      <static>true</static>
+      <pose>-124.715 -16.151 33.205 0 0 1.3648</pose>
+      <link name='link'>
+        <visual name='c112'>
+          <geometry><box><size>0.249 0.066 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_113'>
+      <static>true</static>
+      <pose>-124.648 -15.872 33.205 0 0 1.3024</pose>
+      <link name='link'>
+        <visual name='c113'>
+          <geometry><box><size>0.236 0.075 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_114'>
+      <static>true</static>
+      <pose>-124.311 -17.871 33.205 0 0 0.4228</pose>
+      <link name='link'>
+        <visual name='c114'>
+          <geometry><box><size>0.220 0.047 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_115'>
+      <static>true</static>
+      <pose>-124.090 -17.799 33.205 0 0 0.2112</pose>
+      <link name='link'>
+        <visual name='c115'>
+          <geometry><box><size>0.214 0.072 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_116'>
+      <static>true</static>
+      <pose>-123.882 -17.705 33.205 0 0 0.6357</pose>
+      <link name='link'>
+        <visual name='c116'>
+          <geometry><box><size>0.188 0.077 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_117'>
+      <static>true</static>
+      <pose>-123.698 -17.560 33.205 0 0 0.7022</pose>
+      <link name='link'>
+        <visual name='c117'>
+          <geometry><box><size>0.221 0.059 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_118'>
+      <static>true</static>
+      <pose>83.684 -16.147 33.205 0 0 2.6312</pose>
+      <link name='link'>
+        <visual name='c118'>
+          <geometry><box><size>0.628 0.067 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_119'>
+      <static>true</static>
+      <pose>83.100 -15.861 33.205 0 0 2.7418</pose>
+      <link name='link'>
+        <visual name='c119'>
+          <geometry><box><size>0.564 0.041 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_120'>
+      <static>true</static>
+      <pose>82.514 -15.578 33.205 0 0 2.6413</pose>
+      <link name='link'>
+        <visual name='c120'>
+          <geometry><box><size>0.587 0.031 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_121'>
+      <static>true</static>
+      <pose>81.923 -15.309 33.205 0 0 2.7873</pose>
+      <link name='link'>
+        <visual name='c121'>
+          <geometry><box><size>0.553 0.050 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_122'>
+      <static>true</static>
+      <pose>81.329 -15.045 33.205 0 0 2.6603</pose>
+      <link name='link'>
+        <visual name='c122'>
+          <geometry><box><size>0.642 0.036 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_123'>
+      <static>true</static>
+      <pose>80.801 -14.673 33.205 0 0 2.3960</pose>
+      <link name='link'>
+        <visual name='c123'>
+          <geometry><box><size>0.631 0.050 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_124'>
+      <static>true</static>
+      <pose>-172.628 -15.110 33.205 0 0 0.4734</pose>
+      <link name='link'>
+        <visual name='c124'>
+          <geometry><box><size>0.240 0.074 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_125'>
+      <static>true</static>
+      <pose>-172.416 -14.947 33.205 0 0 0.8416</pose>
+      <link name='link'>
+        <visual name='c125'>
+          <geometry><box><size>0.286 0.051 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_126'>
+      <static>true</static>
+      <pose>-172.210 -14.774 33.205 0 0 0.5531</pose>
+      <link name='link'>
+        <visual name='c126'>
+          <geometry><box><size>0.222 0.067 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_127'>
+      <static>true</static>
+      <pose>-172.004 -14.601 33.205 0 0 0.8421</pose>
+      <link name='link'>
+        <visual name='c127'>
+          <geometry><box><size>0.223 0.041 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_128'>
+      <static>true</static>
+      <pose>-173.172 -15.597 33.205 0 0 3.2109</pose>
+      <link name='link'>
+        <visual name='c128'>
+          <geometry><box><size>0.199 0.061 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_129'>
+      <static>true</static>
+      <pose>-173.398 -15.588 33.205 0 0 2.9915</pose>
+      <link name='link'>
+        <visual name='c129'>
+          <geometry><box><size>0.247 0.036 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_130'>
+      <static>true</static>
+      <pose>-173.624 -15.553 33.205 0 0 2.9864</pose>
+      <link name='link'>
+        <visual name='c130'>
+          <geometry><box><size>0.208 0.043 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_131'>
+      <static>true</static>
+      <pose>-173.850 -15.527 33.205 0 0 3.0709</pose>
+      <link name='link'>
+        <visual name='c131'>
+          <geometry><box><size>0.232 0.078 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_132'>
+      <static>true</static>
+      <pose>-173.019 -15.131 33.205 0 0 2.7008</pose>
+      <link name='link'>
+        <visual name='c132'>
+          <geometry><box><size>0.320 0.059 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_133'>
+      <static>true</static>
+      <pose>-173.261 -14.964 33.205 0 0 2.3687</pose>
+      <link name='link'>
+        <visual name='c133'>
+          <geometry><box><size>0.256 0.077 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_134'>
+      <static>true</static>
+      <pose>-173.486 -14.770 33.205 0 0 2.4988</pose>
+      <link name='link'>
+        <visual name='c134'>
+          <geometry><box><size>0.260 0.072 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_135'>
+      <static>true</static>
+      <pose>-173.730 -14.599 33.205 0 0 2.5618</pose>
+      <link name='link'>
+        <visual name='c135'>
+          <geometry><box><size>0.300 0.045 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_136'>
+      <static>true</static>
+      <pose>-172.071 -14.785 33.205 0 0 2.5503</pose>
+      <link name='link'>
+        <visual name='c136'>
+          <geometry><box><size>0.151 0.063 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_137'>
+      <static>true</static>
+      <pose>-172.228 -14.687 33.205 0 0 2.6192</pose>
+      <link name='link'>
+        <visual name='c137'>
+          <geometry><box><size>0.171 0.031 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_138'>
+      <static>true</static>
+      <pose>-172.383 -14.588 33.205 0 0 2.5248</pose>
+      <link name='link'>
+        <visual name='c138'>
+          <geometry><box><size>0.168 0.052 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name='crack_139'>
+      <static>true</static>
+      <pose>-172.544 -14.501 33.205 0 0 2.7656</pose>
+      <link name='link'>
+        <visual name='c139'>
+          <geometry><box><size>0.156 0.053 0.005</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- PROCEDURAL FOD OBJECTS -->
+    <model name='fod_1'>
+      <static>true</static>
+      <pose>-130.682 -15.413 33.205 0 0 4.0869</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/nails_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/nails_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_2'>
+      <static>true</static>
+      <pose>-7.545 -13.822 33.205 0 0 4.8672</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/nails_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/nails_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_3'>
+      <static>true</static>
+      <pose>-49.835 -14.197 33.205 0 0 3.7226</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/wood_screw_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/wood_screw_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_4'>
+      <static>true</static>
+      <pose>-89.755 -16.518 33.205 0 0 5.8724</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/wood_screw_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/wood_screw_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_5'>
+      <static>true</static>
+      <pose>-101.900 -15.697 33.205 0 0 4.7154</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/nail_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/nail_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_6'>
+      <static>true</static>
+      <pose>-20.442 -14.827 33.205 0 0 2.1136</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/nail_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/nail_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_7'>
+      <static>true</static>
+      <pose>-41.594 -16.200 33.205 0 0 3.0634</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/square_nail_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/square_nail_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_8'>
+      <static>true</static>
+      <pose>-80.649 -16.467 33.205 0 0 1.7571</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/square_nail_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/square_nail_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_9'>
+      <static>true</static>
+      <pose>-13.077 -13.980 33.205 0 0 3.4921</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/rock_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/rock_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_10'>
+      <static>true</static>
+      <pose>-35.344 -16.736 33.205 0 0 1.5165</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/rock_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/rock_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_11'>
+      <static>true</static>
+      <pose>-66.200 -15.279 33.205 0 0 1.5100</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/block_rock_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/block_rock_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_12'>
+      <static>true</static>
+      <pose>-46.694 -14.653 33.205 0 0 2.8160</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/block_rock_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/block_rock_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_13'>
+      <static>true</static>
+      <pose>-175.172 -16.323 33.205 0 0 2.5409</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/a_simple_rock_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/a_simple_rock_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name='fod_14'>
+      <static>true</static>
+      <pose>-111.875 -14.844 33.205 0 0 2.3186</pose>
+      <link name='link'>
+        <visual name='v'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/a_simple_rock_mini.glb</uri><scale>1 1 1</scale></mesh></geometry>
+          <!-- Using V9.2 original style for visual -->
+        </visual>
+        <collision name='c'>
+          <geometry><mesh><uri>file:///home/ik/runway_ws/a_simple_rock_mini.glb</uri></mesh></geometry>
+        </collision>
+      </link>
+    </model>
+  </world>
+</sdf>

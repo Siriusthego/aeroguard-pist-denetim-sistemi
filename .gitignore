@@ -1,0 +1,32 @@
+# ROS 2 Workspaces
+build/
+install/
+log/
+
+# Node.js
+node_modules/
+web/node_modules/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS Generated Files
+.DS_Store
+Thumbs.db
+
+# Other
+.env
+yolov8m_best.pt
